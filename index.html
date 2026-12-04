@@ -196,6 +196,10 @@ textarea.bulk{width:100%;height:180px;border:1.5px solid #c9d1da;border-radius:1
 .k2.on{background:var(--me);border-color:var(--me);color:#fff}
 #multihint{font-size:12px;color:var(--me);text-align:center;font-weight:700;height:0;overflow:hidden}
 #multihint.on{height:auto;margin-bottom:6px}
+.q .pk{display:inline-block;margin-left:3px;font-style:normal;font-size:10px;font-weight:800;color:#fff;background:var(--me);border-radius:5px;padding:0 4px;line-height:15px;vertical-align:1px}
+.expbtn{display:block;width:100%;margin:10px 0 0;border:1.5px solid #c8d5e3;background:#f4f7fb;color:var(--pri);border-radius:10px;font-weight:800;font-size:14px;padding:9px}
+.exp{margin-top:8px;background:#fffdf3;border:1px solid #efe2b3;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.exp .exh{display:block;font-size:12px;font-weight:800;color:#8a6d00;margin-bottom:4px}
 
 /* 終了パネル */
 #endpanel{flex:1;overflow-y:auto;padding:22px 20px 28px}
@@ -573,7 +577,7 @@ var S = { code:'', row:0, grade:'', status:'', answers:{}, dirty:{}, linkSaved:f
 function emptyAnswers(){ var a = {}; BLOCKS.forEach(function(b){ a[b[0]] = new Array(b[1]).fill(''); }); return a; }
 function parseBlockStr(str, n){ var arr = str ? String(str).split(',') : []; var out = []; for (var i=0;i<n;i++) out.push(/^[a-e]*$/.test(arr[i]||'') ? (arr[i]||'') : ''); return out; }
 function saveLocal(){
-  try { localStorage.setItem(LS_KEY, JSON.stringify({ code:S.code, row:S.row, grade:S.grade, status:S.status, answers:S.answers, dirty:S.dirty, linkSaved:S.linkSaved, counts:S.counts })); } catch(e){}
+  try { localStorage.setItem(LS_KEY, JSON.stringify({ code:S.code, row:S.row, grade:S.grade, status:S.status, answers:S.answers, dirty:S.dirty, linkSaved:S.linkSaved, counts:S.counts, picks:S.picks })); } catch(e){}
 }
 function loadLocal(){ try { return JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch(e){ return null; } }
 function clearLocal(){ try { localStorage.removeItem(LS_KEY); } catch(e){} }
@@ -581,7 +585,7 @@ function clearLocal(){ try { localStorage.removeItem(LS_KEY); } catch(e){} }
 function applyServer(st){
   var local = loadLocal();
   S.code = st.code; S.row = st.row; S.grade = st.grade; S.status = st.status;
-  S.published = st.published; S.openAt = st.openAt; S.resAt = st.resAt || null; S.needAll = !!st.needAll; S.offset = st.now - Date.now(); if (st.counts) S.counts = st.counts;
+  S.published = st.published; S.openAt = st.openAt; S.resAt = st.resAt || null; S.needAll = !!st.needAll; if (st.picks) S.picks = st.picks; S.offset = st.now - Date.now(); if (st.counts) S.counts = st.counts;
   S.answers = {}; S.dirty = {};
   BLOCKS.forEach(function(b){ S.answers[b[0]] = parseBlockStr(st.answers[b[0]], b[1]); });
   S.linkSaved = (INIT_CODE === st.code);
@@ -638,7 +642,7 @@ function openCode(code, row, fromLocal){
   if (quick) {
     S.code = local.code; S.row = local.row || 0; S.grade = local.grade; S.status = 'draft';
     S.answers = {}; BLOCKS.forEach(function(b){ var a = (local.answers[b[0]] || []).slice(0, b[1]); while (a.length < b[1]) a.push(''); S.answers[b[0]] = a; });
-    S.dirty = local.dirty || {}; S.linkSaved = !!local.linkSaved || INIT_CODE === code; S.counts = local.counts || S.counts;
+    S.dirty = local.dirty || {}; S.linkSaved = !!local.linkSaved || INIT_CODE === code; S.counts = local.counts || S.counts; if (local.picks) S.picks = local.picks;
     route();
   } else {
     loading(true);
@@ -681,7 +685,7 @@ Array.prototype.forEach.call(document.querySelectorAll('[data-grade]'), function
     saveLocal(); showWarn();
     call('apiStart', [grade, code, INV], function(st){
       if (st.code !== S.code) return;
-      S.row = st.row; S.published = st.published; S.openAt = st.openAt; S.resAt = st.resAt || null; S.needAll = !!st.needAll; S.offset = st.now - Date.now(); S.counts = st.counts; saveLocal(); renderCounts();
+      S.row = st.row; S.published = st.published; S.openAt = st.openAt; S.resAt = st.resAt || null; S.needAll = !!st.needAll; if (st.picks) S.picks = st.picks; S.offset = st.now - Date.now(); S.counts = st.counts; saveLocal(); renderCounts();
     }, function(e){
       var m = errMsg(e);
       if (isClosedErr(m)) { clearLocal(); showClosed(false); }
@@ -801,7 +805,7 @@ function selectBlock(id, i){
   endTab = false; cur.b = id; cur.i = (i >= 0 && i < BN[id]) ? i : 0;
   $('endpanel').hidden = true; $('qlist').hidden = false; $('kp').hidden = false;
   var h = '';
-  for (var k=0; k<BN[id]; k++) h += '<button class="q' + (Math.floor(k / 5) % 2 ? ' alt' : '') + '" role="listitem" data-i="' + k + '"><span class="no">' + id + (k+1) + '</span><span class="val"></span></button>';
+  for (var k=0; k<BN[id]; k++) h += '<button class="q' + (Math.floor(k / 5) % 2 ? ' alt' : '') + '" role="listitem" data-i="' + k + '"><span class="no">' + id + (k+1) + (need(id, k) > 1 ? '<i class="pk">' + need(id, k) + 'つ</i>' : '') + '</span><span class="val"></span></button>';
   $('qlist').innerHTML = h;
   for (var k2=0; k2<BN[id]; k2++) paintRow(k2);
   setMulti(false);
@@ -825,7 +829,16 @@ function scrollIntoViewSmart(el){
   var target = top - box.clientHeight * 0.4 + h / 2;
   box.scrollTop = Math.max(0, target);
 }
+// 正答が複数ある問題は、その数だけ選ぶと自動で次へ進む（数は問題文にも書いてあるので答えのヒントにはならない）
+function need(b, i){ var p = S.picks && S.picks[b]; var n = p ? Number(p.charAt(i)) : 1; return n > 1 ? n : 1; }
+function paintPick(){
+  var h = $('multihint'), n = endTab ? 1 : need(cur.b, cur.i);
+  if (multi) { h.textContent = '複数選択中：選んだら［次へ］'; h.classList.add('on'); }
+  else if (n > 1) { h.textContent = n + 'つ選ぶ問題です（' + n + 'つ選ぶと次へ進みます）'; h.classList.add('on'); }
+  else h.classList.remove('on');
+}
 function paintKeys(){
+  paintPick();
   var v = S.answers[cur.b][cur.i] || '';
   Array.prototype.forEach.call(document.querySelectorAll('.k'), function(k){ k.classList.toggle('sel', v.indexOf(k.getAttribute('data-ch')) >= 0); });
 }
@@ -841,7 +854,19 @@ function updateTabCount(){
 Array.prototype.forEach.call(document.querySelectorAll('.k'), function(k){
   k.addEventListener('click', function(){
     var ch = k.getAttribute('data-ch'); buzz();
-    if (multi) {
+    var n = need(cur.b, cur.i);
+    if (n > 1 && !multi) {
+      var w = S.answers[cur.b][cur.i] || '';
+      if (w.indexOf(ch) >= 0) w = w.replace(ch, '');
+      else if (w.length >= n) w = ch;
+      else w = (w + ch).split('').sort().join('');
+      setAnswer(w);
+      if (w.length === n) {
+        var b0 = cur.b, i0 = cur.i, el0 = rowEl(i0);
+        if (el0) { el0.classList.add('flash'); setTimeout(function(){ el0.classList.remove('flash'); }, 250); }
+        setTimeout(function(){ if (!endTab && cur.b === b0 && cur.i === i0 && (S.answers[b0][i0] || '').length === n) next(); }, 230);
+      }
+    } else if (multi) {
       var v = S.answers[cur.b][cur.i] || '';
       v = v.indexOf(ch) >= 0 ? v.replace(ch, '') : (v + ch).split('').sort().join('');
       setAnswer(v);
@@ -852,7 +877,7 @@ Array.prototype.forEach.call(document.querySelectorAll('.k'), function(k){
     }
   });
 });
-function setMulti(on){ multi = on; $('k-multi').classList.toggle('on', on); $('multihint').classList.toggle('on', on); }
+function setMulti(on){ multi = on; $('k-multi').classList.toggle('on', on); paintPick(); }
 $('k-multi').onclick = function(){ setMulti(!multi); };
 $('k-clear').onclick = function(){ setAnswer(''); };
 $('k-next').onclick = function(){ next(); };
@@ -1353,13 +1378,18 @@ function qcardHtml(b, i, grp, head){
     h += '<div class="bar' + cls + '"><span class="l">' + (ct ? '' : ch) + '</span><span class="t"><i style="width:' + p.toFixed(1) + '%"></i></span><span class="p">' + lab + '</span></div>';
   });
   if (!my) h += '<div class="xs mut" style="margin-top:4px">あなた：未回答</div>';
+  if (qt && qt.e) {
+    var ek = 'e' + b + i;
+    h += '<button class="expbtn" data-more="' + ek + '">' + (OPEN[ek] ? '解説を閉じる' : '解説を見る') + '</button>';
+    if (OPEN[ek]) h += '<div class="exp"><span class="exh">解説</span>' + esc(qt.e) + '</div>';
+  }
   h += reqHtml(b, i);
   return h + '</div>';
 }
 function normQ(s){ s = String(s == null ? '' : s); try { s = s.normalize('NFKC'); } catch(e){} return s.toLowerCase().replace(/[\s　]+/g, ''); }
 function qHay(b, i){
   var inf = (R.info[b] || [])[i] || {}, qts = Array.isArray(QT[b]) ? QT[b] : null, qt = qts && qts[i] ? qts[i] : null;
-  return normQ([inf.k, inf.t, inf.d, qt && qt.s, qt && qt.c ? qt.c.join(' ') : ''].join(' '));
+  return normQ([inf.k, inf.t, inf.d, qt && qt.s, qt && qt.c ? qt.c.join(' ') : '', qt && qt.e].join(' '));
 }
 var fQ = '', fMore = 60;
 function renderStats(){
