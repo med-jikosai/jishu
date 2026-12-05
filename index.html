@@ -8,7 +8,7 @@
 /* Apps Script の google.script.run と同じ使い方で、Googleのログイン情報を送らずにサーバーを呼ぶ */
 (function(){
   var API = 'https://script.google.com/macros/s/AKfycbzzpBwhhcDJEOE5SQlvWHwvWYNgrU4xGrNJO8j5JXHPBsKbpBHimZibp3KoFDRKnU-t/exec';
-  var NAMES = ['apiStart','apiPing','apiLoad','apiSave','apiFinalize','apiResult','apiQText','apiRequest'];
+  var NAMES = ['apiStart','apiPing','apiLoad','apiSave','apiFinalize','apiResult','apiQText','apiRequest','apiReqList'];
   function runner(ok, ng){
     var r = {
       withSuccessHandler: function(h){ return runner(h, ng); },
@@ -197,8 +197,8 @@ textarea.bulk{width:100%;height:180px;border:1.5px solid #c9d1da;border-radius:1
 #multihint{font-size:12px;color:var(--me);text-align:center;font-weight:700;height:0;overflow:hidden}
 #multihint.on{height:auto;margin-bottom:6px}
 .q .pk{display:inline-block;margin-left:3px;font-style:normal;font-size:10px;font-weight:800;color:#fff;background:var(--me);border-radius:5px;padding:0 4px;line-height:15px;vertical-align:1px}
-.expbtn{display:block;width:100%;margin:10px 0 0;border:1.5px solid #c8d5e3;background:#f4f7fb;color:var(--pri);border-radius:10px;font-weight:800;font-size:14px;padding:9px}
-.exp{margin-top:8px;background:#fffdf3;border:1px solid #efe2b3;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.expbtn{display:block;width:100%;margin:8px 0 0;border:1.5px solid #c8d5e3;background:#f4f7fb;color:var(--pri);border-radius:10px;font-weight:800;font-size:14px;padding:9px}
+.exp{margin:6px -4px 0;background:#fffdf3;border:1px solid #efe2b3;border-radius:8px;padding:8px 9px;font-size:14px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
 .exp .exh{display:block;font-size:12px;font-weight:800;color:#8a6d00;margin-bottom:4px}
 
 /* 終了パネル */
@@ -253,7 +253,8 @@ table.rt th.mine,table.rt td.mine{background:#fff7e0}
 .morebtn{width:100%;margin:6px 0 4px}
 .fchip{border:1.5px solid #c8d5e3;border-radius:999px;padding:5px 13px;font-size:14px;font-weight:700;color:var(--pri);min-height:36px}
 .fchip.on{background:var(--pri);border-color:var(--pri);color:#fff}
-.qcard{border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.qcard{border:1px solid var(--bd);border-radius:10px;padding:10px 10px;margin-bottom:8px}
+#scr-result{padding-left:10px;padding-right:10px;max-width:560px}
 .qh{display:flex;align-items:baseline;gap:8px;font-size:15px}
 .qh b{font-size:16px}
 .mark{margin-left:auto;font-weight:800;font-size:18px}
@@ -300,7 +301,17 @@ textarea.reqin,input.reqin{width:100%;border:1.5px solid #c9d1da;border-radius:8
 .csvck input{width:19px;height:19px}
 .badge.nokey{background:#fff3cf;color:#6b4e00}
 .badge.ai{background:#f3e8ff;color:#5b2a86}
-.reqcnt{display:inline-block;font-size:11.5px;font-weight:800;color:#8a4b00;background:#fff1de;border:1px solid #f3cf9e;border-radius:6px;padding:1px 7px;margin:2px 0 6px}
+.reqcnt{display:inline-block;font-size:12px;font-weight:800;color:#8a4b00;background:#fff1de;border:1px solid #f3cf9e;border-radius:6px;padding:2px 8px;margin:2px 0 6px}
+button.reqcnt{cursor:pointer}
+.reql2{margin:0 -4px 8px;border:1px solid #f3cf9e;border-radius:8px;background:#fffaf2;padding:4px 9px}
+.reql2 .ri{padding:6px 0;border-bottom:1px dashed #f0dcbc;font-size:13.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.reql2 .ri:last-child{border-bottom:0}
+.reql2 .rt{font-weight:800;color:#8a4b00;font-size:12.5px;white-space:normal}
+.reql2 .rf{color:var(--mut);font-size:12px}
+.dchk{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+.dck{display:inline-flex;align-items:center;gap:5px;border:1.5px solid #c8d5e3;border-radius:8px;padding:4px 9px;font-size:13.5px;font-weight:700;color:var(--pri);background:#fff}
+.dck input{width:16px;height:16px;margin:0}
+.dck.on{background:var(--pri-l);border-color:var(--pri)}
 .dtags{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 6px}
 .dtags span{font-size:11px;font-weight:700;color:#2f5d8a;background:#edf3f9;border-radius:5px;padding:1px 6px}
 .ftog{display:flex;align-items:center;justify-content:space-between;width:100%;border:1.5px solid #c8d5e3;border-radius:10px;background:#f7f9fc;padding:8px 12px;font-size:14px;font-weight:800;color:var(--pri);margin:0 0 8px}
@@ -489,7 +500,7 @@ textarea.reqin,input.reqin{width:100%;border:1.5px solid #c9d1da;border-radius:8
     <div class="fbox" id="f-box" hidden>
       <div class="frow"><span class="flab">区分</span><div class="fchips" id="f-cat"></div></div>
       <div class="frow"><span class="flab">正答率</span><select id="f-rmin" aria-label="正答率の下限"></select>〜<select id="f-rmax" aria-label="正答率の上限"></select></div>
-      <div class="frow"><span class="flab">診療科</span><select id="f-dept" aria-label="診療科"></select></div>
+      <div class="frow" style="align-items:flex-start"><span class="flab" style="padding-top:6px">診療科</span><div class="dchk" id="f-dept"></div></div>
       <button class="frst" id="f-reset">条件をリセット</button>
     </div>
     <div class="statnote" id="f-note" hidden></div>
@@ -1079,11 +1090,11 @@ function finalize(){
 }
 
 // ---------- 成績・統計 ----------
-var R = null, fGrp = 'all', fBlk = 'A', fOx = 'all', fCat = 'all', fDept = '', fRmin = 0, fRmax = 100, fBox = false;
+var R = null, fGrp = 'all', fBlk = 'A', fOx = 'all', fCat = 'all', fDepts = [], fRmin = 0, fRmax = 100, fBox = false;
 function loadResult(){
   loading(true);
   call('apiResult', [S.code, S.row], function(r){
-    loading(false); R = r; QT = {}; OPEN = {}; fGrp = firstOpen(); RK = { kind: 'hard', blk: 'all', grp: fGrp }; fBlk = 'A'; fOx = 'all'; fCat = 'all'; fDept = ''; fRmin = 0; fRmax = 100; fBox = false; fQ = ''; fMore = 60; $('f-q').value = ''; $('f-qx').hidden = true;
+    loading(false); R = r; QT = {}; OPEN = {}; fGrp = firstOpen(); RK = { kind: 'hard', blk: 'all', grp: fGrp }; fBlk = 'A'; fOx = 'all'; fCat = 'all'; fDepts = []; fRmin = 0; fRmax = 100; fBox = false; fQ = ''; fMore = 60; $('f-q').value = ''; $('f-qx').hidden = true;
     renderScore(); renderStats(); setSeg('score'); show('scr-result');
   }, function(e){ loading(false); toast(errMsg(e)); showSave('done'); });
 }
@@ -1428,15 +1439,12 @@ function reQText(blk){
 function qtextHtml(t, key){
   var photo = /［写真あり］|\[写真あり\]/.test(t);
   t = t.replace(/[ \t\u3000]*(［写真あり］|\[写真あり\])[ \t\u3000]*/g, '').replace(/\n{3,}/g, '\n\n').trim();
-  var long = t.length > 110 || (t.match(/\n/g) || []).length > 3, open = OPEN[key];
-  var h = '<div class="qtxt' + (long && !open ? ' clamp' : '') + '">' + esc(t) + (photo ? '<span class="photo">写真あり</span>' : '') + '</div>';
-  if (long) h += '<button class="more" data-more="' + key + '">' + (open ? '閉じる' : '続きを読む') + '</button>';
-  return h;
+  return '<div class="qtxt">' + esc(t) + (photo ? '<span class="photo">写真あり</span>' : '') + '</div>';
 }
 /** 1問分のカード（統計・ランキング共通）。head があれば番号の行の代わりに使う */
 // ---------- 問題検討依頼（コードは送らない） ----------
 var REQ_TYPES = ['正答が違う', '複数の正解がある', '正解がない', '問題文・選択肢の不備', 'その他'];
-var REQ_OPEN = {}, REQ_DRAFT = {}, REQ_SENT = {}, REQ_KEY = 'tk_req_sent';
+var REQ_OPEN = {}, REQ_DRAFT = {}, REQ_SENT = {}, REQ_KEY = 'tk_req_sent', REQL = {};
 try { REQ_SENT = JSON.parse(localStorage.getItem(REQ_KEY) || '{}') || {}; } catch(e){ REQ_SENT = {}; }
 function reqHtml(b, i){
   if (!R || R.grade !== '5') return '';
@@ -1446,7 +1454,7 @@ function reqHtml(b, i){
   if (!REQ_OPEN[qid]) return '<button class="reqbtn" data-req="' + qid + '">この問題の検討を依頼する</button>';
   var d = REQ_DRAFT[qid] || (REQ_DRAFT[qid] = { t: '', c: '', r: '', f: '', n: '', ok: false });
   var h = '<div class="reqform" data-qid="' + qid + '"><div class="reqttl">' + qid + ' の検討依頼</div>';
-  h += '<div class="reqnote"><b>必ず参考文献を含めてください</b>（教科書名・版・ページ、ガイドライン名と発行年、論文名など）。根拠のない依頼は検討の対象にならないことがあります。届いた内容は運営だけが見ます。</div>';
+  h += '<div class="reqnote"><b>必ず参考文献を含めてください</b>（教科書名・版・ページ、ガイドライン名と発行年、論文名など）。根拠のない依頼は検討の対象にならないことがあります。<b>氏名を除く内容は、この問題の画面でほかの利用者にも表示されます。</b></div>';
   h += '<label class="reql">依頼の種類 <span class="req">必須</span></label><div class="reqtypes">' + REQ_TYPES.map(function(t){ return '<button type="button" class="reqt' + (d.t === t ? ' on' : '') + '" data-rt="' + t + '">' + t + '</button>'; }).join('') + '</div>';
   var needC = d.t === '正答が違う' || d.t === '複数の正解がある';
   h += '<label class="reql">正しいと考える選択肢 ' + (needC ? '<span class="req">必須</span>' : '<span class="opt">任意</span>') + '</label><div class="reqch">' + ['a','b','c','d','e'].map(function(c){ return '<button type="button" class="reqc' + (d.c.indexOf(c) >= 0 ? ' on' : '') + '" data-rc="' + c + '">' + c + '</button>'; }).join('') + '</div>';
@@ -1458,6 +1466,17 @@ function reqHtml(b, i){
   h += '<p class="mut xs" style="margin:6px 0 0">送信した内容に、あなたのユーザー識別コードや点数は含まれません。</p></div>';
   return h;
 }
+function loadReqList(q){
+  REQL[q] = 'loading';
+  call('apiReqList', [S.code, S.row, q], function(l){ REQL[q] = l || []; reqRerender(); }, function(){ REQL[q] = 'err'; reqRerender(); });
+}
+document.addEventListener('click', function(e){
+  var t = e.target.closest && e.target.closest('[data-reqlist]'); if (!t) return;
+  var q = t.getAttribute('data-reqlist'), k = 'r' + q;
+  OPEN[k] = !OPEN[k];
+  if (OPEN[k] && (!REQL[q] || REQL[q] === 'err')) loadReqList(q);
+  reqRerender();
+});
 function reqRerender(){ if (!$('res-stats').hidden) renderStats(); if (!$('res-rank').hidden) renderRank(); }
 function reqField(qid, el){
   var d = REQ_DRAFT[qid]; if (!d) return;
@@ -1484,6 +1503,7 @@ function onReqClick(e){
   call('apiRequest', [{ g: R.grade, q: qid, t: d.t, c: d.c, r: d.r, f: d.f, n: d.n, k: INV }], function(){
     loading(false);
     REQ_SENT[qid] = 1; try { localStorage.setItem(REQ_KEY, JSON.stringify(REQ_SENT)); } catch(e2){}
+    R.reqCnt = R.reqCnt || {}; R.reqCnt[qid] = (R.reqCnt[qid] || 0) + 1; delete REQL[qid];
     delete REQ_DRAFT[qid]; REQ_OPEN[qid] = false;
     toast('検討依頼を送信しました'); reqRerender();
   }, function(err){ loading(false); toast(errMsg(err)); });
@@ -1504,8 +1524,19 @@ function qcardHtml(b, i, grp, head){
     if (inf.ai) h += '<span class="badge ai">AI：検討の余地あり</span>';
     h += '<span class="mark ' + (ok === true ? 'o">○' : ok === false ? 'x">×' : '">') + '</span></div>';
   }
-  var rc = R.reqCnt && R.reqCnt[b + (i+1)];
-  if (rc) h += '<div class="reqcnt">検討依頼 ' + rc + '件</div>';
+  var rc = R.reqCnt && R.reqCnt[b + (i+1)], rq = b + (i+1);
+  if (rc) {
+    var rk = 'r' + rq;
+    h += '<div><button class="reqcnt" data-reqlist="' + rq + '">検討依頼 ' + rc + '件　' + (OPEN[rk] ? '▲ 閉じる' : '▼ 内容を見る') + '</button></div>';
+    if (OPEN[rk]) {
+      var L = REQL[rq];
+      if (!L || L === 'loading') h += '<div class="reql2"><div class="ri mut">読み込み中…</div></div>';
+      else if (L === 'err') h += '<div class="reql2"><div class="ri mut">読み込めませんでした</div></div>';
+      else h += '<div class="reql2">' + (L.length ? L.map(function(x){
+        return '<div class="ri">' + ((x.t || x.c) ? '<div class="rt">' + esc(x.t || '') + (x.c ? '（正しいと考える選択肢：' + esc(x.c) + '）' : '') + '</div>' : '') + esc(x.r) + (x.f ? '<div class="rf">根拠：' + esc(x.f) + '</div>' : '') + '</div>';
+      }).join('') : '<div class="ri mut">まだありません</div>') + '</div>';
+    }
+  }
   if (inf.g && inf.g.length) h += '<div class="dtags">' + inf.g.map(function(x){ return '<span>' + esc(x) + '</span>'; }).join('') + '</div>';
   var th = esc([inf.t, inf.d && inf.d !== '－' && inf.d !== '-' ? inf.d : ''].filter(function(x){ return x; }).join('　'));
   if (!inf.q && inf.k) th += (th ? '　' : '') + '(' + esc(inf.k) + ')';
@@ -1552,7 +1583,7 @@ function deptList(){
   BIDS.forEach(function(b){ (R.info[b] || []).forEach(function(inf){ ((inf && inf.g) || []).forEach(function(t){ if (!seen[t]) { seen[t] = 1; out.push(t); } }); }); });
   return out;
 }
-function fActive(){ return (fCat !== 'all' ? 1 : 0) + (fDept ? 1 : 0) + (fRmin > 0 || fRmax < 100 ? 1 : 0); }
+function fActive(){ return (fCat !== 'all' ? 1 : 0) + (fDepts.length ? 1 : 0) + (fRmin > 0 || fRmax < 100 ? 1 : 0); }
 var fShown = [];
 function renderStats(){
   if (!isOpen(fGrp) && isOpen(firstOpen())) fGrp = firstOpen();
@@ -1565,8 +1596,7 @@ function renderStats(){
   $('f-rmax').innerHTML = opts.map(function(v){ return '<option value="' + v + '"' + (v === fRmax ? ' selected' : '') + '>' + v + '%</option>'; }).join('');
   var st = isOpen(fGrp); $('f-rmin').disabled = !st; $('f-rmax').disabled = !st;
   var dl = deptList();
-  $('f-dept').innerHTML = '<option value="">すべて</option>' + dl.map(function(t){ return '<option' + (t === fDept ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('');
-  $('f-dept').disabled = !dl.length;
+  $('f-dept').innerHTML = dl.length ? dl.map(function(t){ return '<label class="dck' + (fDepts.indexOf(t) >= 0 ? ' on' : '') + '"><input type="checkbox" data-dept="' + esc(t) + '"' + (fDepts.indexOf(t) >= 0 ? ' checked' : '') + '>' + esc(t) + '</label>'; }).join('') : '<span class="mut xs" style="padding-top:6px">まだ診療科が入っていません</span>';
   $('f-box').hidden = !fBox;
   var na = fActive();
   $('f-togs').innerHTML = (na ? '<i>' + na + '</i>' : '') + (fBox ? ' ▲' : ' ▼');
@@ -1589,7 +1619,7 @@ function renderStats(){
       if (fOx === 'blank' && mine[i]) continue;
       if (fCat === 'hissu' && !isHissu(b)) continue;
       if (fCat === 'gr' && isHissu(b)) continue;
-      if (fDept && !(((info[i] || {}).g || []).indexOf(fDept) >= 0)) continue;
+      if (fDepts.length && !((info[i] || {}).g || []).some(function(t){ return fDepts.indexOf(t) >= 0; })) continue;
       if (useRate) { var rt = rateOf(b, i); if (rt === null || rt < fRmin || rt > fRmax + 1e-9) continue; }
       if (searching && (idq ? (b + (i + 1)).toLowerCase() !== q : qHay(b, i).indexOf(q) < 0)) continue;
       list.push([b, i]);
@@ -1599,7 +1629,7 @@ function renderStats(){
   if (fOx !== 'all') conds.push({ x: '間違えた問題', o: '正解した問題', blank: '未回答' }[fOx]);
   if (fCat !== 'all') conds.push(fCat === 'hissu' ? '必修' : '一般・臨床');
   if (useRate) conds.push('正答率' + fRmin + '〜' + fRmax + '%');
-  if (fDept) conds.push(fDept);
+  if (fDepts.length) conds.push(fDepts.join('・'));
   var where = searching ? '「' + esc(fQ.trim()) + '」' : (fBlk === 'all' ? '全ブロック' : fBlk);
   var cnt = where + '　<b>' + list.length + '問</b><span>（' + total + '問中' + (conds.length ? '・' + esc(conds.join('・')) : '') + '）</span>';
   if (loadingAny) cnt += '<span class="ld">問題文を読み込み中…</span>';
@@ -1624,8 +1654,8 @@ $('f-cat').addEventListener('click', function(e){ var t = e.target.closest('[dat
 $('f-tog').onclick = function(){ fBox = !fBox; renderStats(); };
 $('f-rmin').onchange = function(){ fRmin = Number(this.value); if (fRmin > fRmax) fRmax = fRmin; fMore = 60; renderStats(); };
 $('f-rmax').onchange = function(){ fRmax = Number(this.value); if (fRmax < fRmin) fRmin = fRmax; fMore = 60; renderStats(); };
-$('f-dept').onchange = function(){ fDept = this.value; fMore = 60; renderStats(); };
-$('f-reset').onclick = function(){ fCat = 'all'; fDept = ''; fRmin = 0; fRmax = 100; fMore = 60; renderStats(); };
+$('f-dept').addEventListener('change', function(e){ var t = e.target.getAttribute('data-dept'); if (t == null) return; var k = fDepts.indexOf(t); if (e.target.checked && k < 0) fDepts.push(t); if (!e.target.checked && k >= 0) fDepts.splice(k, 1); fMore = 60; renderStats(); });
+$('f-reset').onclick = function(){ fCat = 'all'; fDepts = []; fRmin = 0; fRmax = 100; fMore = 60; renderStats(); };
 $('cards').addEventListener('input', onReqInput); $('cards').addEventListener('change', onReqInput);
 $('cards').addEventListener('click', function(e){ if (onReqClick(e)) return; if (e.target.closest('[data-fmore]')) { fMore += 60; renderStats(); return; } var t = e.target.closest('[data-more]'); if (!t) return; var k = t.getAttribute('data-more'); OPEN[k] = !OPEN[k]; renderStats(); });
 // ---------- ランキング ----------
