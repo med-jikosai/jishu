@@ -8,7 +8,7 @@
 /* Apps Script の google.script.run と同じ使い方で、Googleのログイン情報を送らずにサーバーを呼ぶ */
 (function(){
   var API = 'https://script.google.com/macros/s/AKfycbzzpBwhhcDJEOE5SQlvWHwvWYNgrU4xGrNJO8j5JXHPBsKbpBHimZibp3KoFDRKnU-t/exec';
-  var NAMES = ['apiStart','apiPing','apiLoad','apiSave','apiFinalize','apiResult','apiQText','apiRequest','apiReqList'];
+  var NAMES = ['apiStart','apiPing','apiLoad','apiSave','apiFinalize','apiResult','apiQText','apiRequest','apiReqList', 'apiReqAll'];
   function runner(ok, ng){
     var r = {
       withSuccessHandler: function(h){ return runner(h, ng); },
@@ -117,9 +117,9 @@ input{font:inherit}
 table.avg td.me{font-weight:800}
 table.avg td.me small{font-weight:600}
 .dcap{font-size:14px;font-weight:800;margin:14px 0 2px}
-.qbbtn{display:inline-flex;align-items:center;gap:8px;margin:2px 0 8px;padding:7px 12px;border:1.5px solid #9fc1e6;border-radius:999px;background:#eef5fd;color:var(--pri);font-size:13.5px;font-weight:800;text-decoration:none;min-height:38px}
-.qbbtn b{background:var(--pri);color:#fff;border-radius:6px;padding:1px 6px;font-size:11.5px;letter-spacing:.04em}
-.qbbtn span{font-size:15px}
+.qbbtn{display:inline-flex;align-items:center;gap:6px;margin:0 0 6px;padding:3px 10px 3px 4px;border:1px solid #9fc1e6;border-radius:999px;background:#eef5fd;color:var(--pri);font-size:12.5px;font-weight:800;text-decoration:none;min-height:28px}
+.qbbtn b{background:var(--pri);color:#fff;border-radius:999px;padding:1px 7px;font-size:10.5px;letter-spacing:.04em}
+.qbbtn span{font-size:12px}
 a.qb{color:var(--pri);font-weight:700;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 .hist{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1.5px solid #c9d1da;margin-top:6px}
 .hist i{flex:1;background:#c8d5e3;border-radius:2px 2px 0 0;min-height:1px}
@@ -197,7 +197,7 @@ textarea.bulk{width:100%;height:180px;border:1.5px solid #c9d1da;border-radius:1
 #multihint{font-size:12px;color:var(--me);text-align:center;font-weight:700;height:0;overflow:hidden}
 #multihint.on{height:auto;margin-bottom:6px}
 .q .pk{display:inline-block;margin-left:3px;font-style:normal;font-size:10px;font-weight:800;color:#fff;background:var(--me);border-radius:5px;padding:0 4px;line-height:15px;vertical-align:1px}
-.expbtn{display:block;width:100%;margin:8px 0 0;border:1.5px solid #c8d5e3;background:#f4f7fb;color:var(--pri);border-radius:10px;font-weight:800;font-size:14px;padding:9px}
+.expbtn{display:inline-block;margin:6px 0 0;border:1px solid #c8d5e3;background:#f4f7fb;color:var(--pri);border-radius:999px;font-weight:800;font-size:12.5px;padding:4px 14px;min-height:30px}
 .exp{margin:6px -4px 0;background:#fffdf3;border:1px solid #efe2b3;border-radius:8px;padding:8px 9px;font-size:14px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
 .exp .exh{display:block;font-size:12px;font-weight:800;color:#8a6d00;margin-bottom:4px}
 
@@ -309,6 +309,11 @@ button.reqcnt{cursor:pointer}
 .reql2 .rt{font-weight:800;color:#8a4b00;font-size:12.5px;white-space:normal}
 .reql2 .rf{color:var(--mut);font-size:12px}
 .dchk{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+.dall{display:flex;gap:6px;margin:0 0 6px}
+.dall button{font-size:12px;font-weight:800;color:var(--pri);border:1px solid #c8d5e3;background:#f4f7fb;border-radius:999px;padding:3px 10px}
+.reqall{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:2px 0 10px;border:1.5px solid #f3cf9e;background:#fff7ec;color:#8a4b00;border-radius:10px;font-weight:800;font-size:14px;padding:8px}
+.reqall span{font-size:12px;font-weight:700;background:#fff;border:1px solid #f3cf9e;border-radius:999px;padding:1px 8px}
+.reqall.on{background:#8a4b00;color:#fff;border-color:#8a4b00}
 .dck{display:inline-flex;align-items:center;gap:5px;border:1.5px solid #c8d5e3;border-radius:8px;padding:4px 9px;font-size:13.5px;font-weight:700;color:var(--pri);background:#fff}
 .dck input{width:16px;height:16px;margin:0}
 .dck.on{background:var(--pri-l);border-color:var(--pri)}
@@ -325,7 +330,7 @@ button.reqcnt{cursor:pointer}
 .fchip.lock{color:#9aa5b1;border-color:#e1e6ec;background:#f6f7f9}
 .statnote{font-size:12.5px;background:#f4f7fb;border:1px solid #d6e2ef;border-radius:10px;padding:8px 10px;margin:0 0 10px;line-height:1.55}
 .expall{display:flex;gap:8px;margin:0 0 10px}
-.expall button{flex:1;border:1.5px solid #c8d5e3;background:#fff;color:var(--pri);border-radius:999px;font-weight:800;font-size:13px;padding:7px 4px}
+.expall button{border:1px solid #c8d5e3;background:#fff;color:var(--pri);border-radius:999px;font-weight:800;font-size:12px;padding:4px 12px}
 .exp .exk{display:inline-block;margin-top:4px;color:#5b4300}
 .exp .aino{margin-top:10px;padding-top:8px;border-top:1px dashed #e2cf8f;font-size:13px;color:#5b2a86}
 .exp .aino b{display:block;font-size:12px;margin-bottom:2px}
@@ -493,14 +498,15 @@ button.reqcnt{cursor:pointer}
   <div id="res-score"></div>
   <div id="res-stats" hidden>
     <div class="fchips" id="f-grp"></div>
-    <div class="srch"><input id="f-q" type="search" enterkeyhint="search" autocomplete="off" placeholder="検索：問題文・選択肢・テーマ・番号"><button id="f-qx" aria-label="検索をクリア" hidden>×</button></div>
+    <div class="srch"><input id="f-q" type="search" enterkeyhint="search" autocomplete="off" placeholder="検索：問題文・選択肢・番号"><button id="f-qx" aria-label="検索をクリア" hidden>×</button></div>
     <div class="fchips" id="f-blk"></div>
     <div class="fchips" id="f-ox"></div>
+    <button class="reqall" id="f-req" hidden></button>
     <button class="ftog" id="f-tog">区分・正答率・診療科で絞り込む<span id="f-togs"></span></button>
     <div class="fbox" id="f-box" hidden>
       <div class="frow"><span class="flab">区分</span><div class="fchips" id="f-cat"></div></div>
       <div class="frow"><span class="flab">正答率</span><select id="f-rmin" aria-label="正答率の下限"></select>〜<select id="f-rmax" aria-label="正答率の上限"></select></div>
-      <div class="frow" style="align-items:flex-start"><span class="flab" style="padding-top:6px">診療科</span><div class="dchk" id="f-dept"></div></div>
+      <div class="frow" style="align-items:flex-start"><span class="flab" style="padding-top:6px">診療科</span><div style="flex:1;min-width:0"><div class="dall" id="f-dall"><button data-dall="1">すべて選択</button><button data-dall="0">すべて解除</button></div><div class="dchk" id="f-dept"></div></div></div>
       <button class="frst" id="f-reset">条件をリセット</button>
     </div>
     <div class="statnote" id="f-note" hidden></div>
@@ -1090,11 +1096,11 @@ function finalize(){
 }
 
 // ---------- 成績・統計 ----------
-var R = null, fGrp = 'all', fBlk = 'A', fOx = 'all', fCat = 'all', fDepts = [], fRmin = 0, fRmax = 100, fBox = false;
+var R = null, fGrp = 'all', fBlk = 'A', fOx = 'all', fCat = 'all', fDeptOff = [], fReq = false, fRmin = 0, fRmax = 100, fBox = false;
 function loadResult(){
   loading(true);
   call('apiResult', [S.code, S.row], function(r){
-    loading(false); R = r; QT = {}; OPEN = {}; fGrp = firstOpen(); RK = { kind: 'hard', blk: 'all', grp: fGrp }; fBlk = 'A'; fOx = 'all'; fCat = 'all'; fDepts = []; fRmin = 0; fRmax = 100; fBox = false; fQ = ''; fMore = 60; $('f-q').value = ''; $('f-qx').hidden = true;
+    loading(false); R = r; QT = {}; OPEN = {}; fGrp = firstOpen(); RK = { kind: 'hard', blk: 'all', grp: fGrp }; fBlk = 'A'; fOx = 'all'; fCat = 'all'; fDeptOff = []; fReq = false; REQL = {}; fRmin = 0; fRmax = 100; fBox = false; fQ = ''; fMore = 60; $('f-q').value = ''; $('f-qx').hidden = true;
     renderScore(); renderStats(); setSeg('score'); show('scr-result');
   }, function(e){ loading(false); toast(errMsg(e)); showSave('done'); });
 }
@@ -1206,7 +1212,7 @@ function buildPrint(rowSel, lay){
       var inf = info[i] || {}, qt = qts[i] || null, key = (inf.ans || '').replace(/[^a-e]/g, '');
       var c = grp && R.stats[grp] ? R.stats[grp][b][i] : null;
       h += '<div class="pq"><div class="pqh"><b>' + b + (i + 1) + '</b>' + (ok === true ? '<span class="o">○</span>' : ok === false ? '<span class="x">×</span>' : '') +
-        '<span class="pth">' + esc([inf.t, inf.k].filter(function(x){ return x; }).join('　')) + '</span>' +
+        '<span class="pth">' + esc(inf.k || '') + '</span>' +
         (c && c[0] && key && !inf.mode ? '<span class="pth" style="margin-left:auto">正答率 ' + pct(c[6], c[0]) + '%</span>' : '') + '</div>';
       if (qt && qt.s) h += '<div class="ptxt">' + esc(qt.s.replace(/[ \t\u3000]*(［写真あり］|\[写真あり\])[ \t\u3000]*/g, '（写真あり）')) + '</div>';
       ['a','b','c','d','e'].forEach(function(ch, j){
@@ -1503,7 +1509,7 @@ function onReqClick(e){
   call('apiRequest', [{ g: R.grade, q: qid, t: d.t, c: d.c, r: d.r, f: d.f, n: d.n, k: INV }], function(){
     loading(false);
     REQ_SENT[qid] = 1; try { localStorage.setItem(REQ_KEY, JSON.stringify(REQ_SENT)); } catch(e2){}
-    R.reqCnt = R.reqCnt || {}; R.reqCnt[qid] = (R.reqCnt[qid] || 0) + 1; delete REQL[qid];
+    if (R.grade === '5') { R.reqCnt = R.reqCnt || {}; R.reqCnt[qid] = (R.reqCnt[qid] || 0) + 1; delete REQL[qid]; }
     delete REQ_DRAFT[qid]; REQ_OPEN[qid] = false;
     toast('検討依頼を送信しました'); reqRerender();
   }, function(err){ loading(false); toast(errMsg(err)); });
@@ -1538,8 +1544,7 @@ function qcardHtml(b, i, grp, head){
     }
   }
   if (inf.g && inf.g.length) h += '<div class="dtags">' + inf.g.map(function(x){ return '<span>' + esc(x) + '</span>'; }).join('') + '</div>';
-  var th = esc([inf.t, inf.d && inf.d !== '－' && inf.d !== '-' ? inf.d : ''].filter(function(x){ return x; }).join('　'));
-  if (!inf.q && inf.k) th += (th ? '　' : '') + '(' + esc(inf.k) + ')';
+  var th = !inf.q && inf.k ? '(' + esc(inf.k) + ')' : '';
   if (th) h += '<div class="theme">' + th + '</div>';
   if (inf.q) h += '<a class="qbbtn" href="' + esc(inf.q) + '" target="_blank" rel="noopener"><b>QB</b>' + esc(inf.k || '元の問題') + ' を開く<span>↗</span></a>';
   if (qt && qt.s) h += qtextHtml(qt.s, b + i);
@@ -1569,7 +1574,7 @@ function qcardHtml(b, i, grp, head){
 function normQ(s){ s = String(s == null ? '' : s); try { s = s.normalize('NFKC'); } catch(e){} return s.toLowerCase().replace(/[\s　]+/g, ''); }
 function qHay(b, i){
   var inf = (R.info[b] || [])[i] || {}, qts = Array.isArray(QT[b]) ? QT[b] : null, qt = qts && qts[i] ? qts[i] : null;
-  return normQ([inf.k, inf.t, inf.d, qt && qt.s, qt && qt.c ? qt.c.join(' ') : '', qt && qt.e].join(' '));
+  return normQ([inf.k, qt && qt.s, qt && qt.c ? qt.c.join(' ') : '', qt && qt.e].join(' '));
 }
 var fQ = '', fMore = 60;
 function rateOf(b, i){
@@ -1583,7 +1588,7 @@ function deptList(){
   BIDS.forEach(function(b){ (R.info[b] || []).forEach(function(inf){ ((inf && inf.g) || []).forEach(function(t){ if (!seen[t]) { seen[t] = 1; out.push(t); } }); }); });
   return out;
 }
-function fActive(){ return (fCat !== 'all' ? 1 : 0) + (fDepts.length ? 1 : 0) + (fRmin > 0 || fRmax < 100 ? 1 : 0); }
+function fActive(){ return (fCat !== 'all' ? 1 : 0) + (fDeptOff.length ? 1 : 0) + (fRmin > 0 || fRmax < 100 ? 1 : 0); }
 var fShown = [];
 function renderStats(){
   if (!isOpen(fGrp) && isOpen(firstOpen())) fGrp = firstOpen();
@@ -1596,15 +1601,21 @@ function renderStats(){
   $('f-rmax').innerHTML = opts.map(function(v){ return '<option value="' + v + '"' + (v === fRmax ? ' selected' : '') + '>' + v + '%</option>'; }).join('');
   var st = isOpen(fGrp); $('f-rmin').disabled = !st; $('f-rmax').disabled = !st;
   var dl = deptList();
-  $('f-dept').innerHTML = dl.length ? dl.map(function(t){ return '<label class="dck' + (fDepts.indexOf(t) >= 0 ? ' on' : '') + '"><input type="checkbox" data-dept="' + esc(t) + '"' + (fDepts.indexOf(t) >= 0 ? ' checked' : '') + '>' + esc(t) + '</label>'; }).join('') : '<span class="mut xs" style="padding-top:6px">まだ診療科が入っていません</span>';
+  fDeptOff = fDeptOff.filter(function(t){ return dl.indexOf(t) >= 0; });
+  $('f-dall').hidden = !dl.length;
+  $('f-dept').innerHTML = dl.length ? dl.map(function(t){ var on = fDeptOff.indexOf(t) < 0; return '<label class="dck' + (on ? ' on' : '') + '"><input type="checkbox" data-dept="' + esc(t) + '"' + (on ? ' checked' : '') + '>' + esc(t) + '</label>'; }).join('') : '<span class="mut xs" style="padding-top:6px">まだ診療科が入っていません</span>';
+  var rqn = 0, rqq = 0; for (var rk0 in (R.reqCnt || {})) { rqq++; rqn += R.reqCnt[rk0]; }
+  $('f-req').hidden = !rqq && !fReq;
+  $('f-req').className = 'reqall' + (fReq ? ' on' : '');
+  $('f-req').innerHTML = fReq ? '✕ 検討依頼の一覧を閉じる' : '📝 検討依頼をまとめて見る<span>' + rqq + '問・' + rqn + '件</span>';
   $('f-box').hidden = !fBox;
   var na = fActive();
   $('f-togs').innerHTML = (na ? '<i>' + na + '</i>' : '') + (fBox ? ' ▲' : ' ▼');
   var note = statNote(fGrp); $('f-note').hidden = !note; $('f-note').textContent = note;
   var q = normQ(fQ), searching = !!q, idq = /^[a-f][0-9]{1,2}$/.test(q);
-  $('f-blk').hidden = searching;
+  $('f-blk').hidden = searching || fReq;
   var useRate = st && (fRmin > 0 || fRmax < 100);
-  var blks = (searching || fBlk === 'all') ? BIDS : [fBlk], list = [], total = 0, loadingAny = false, errAny = false;
+  var blks = (searching || fReq || fBlk === 'all') ? BIDS : [fBlk], list = [], total = 0, loadingAny = false, errAny = false;
   blks.forEach(function(b){
     var info = R.info[b] || [], corr = R.correct[b], mine = parseBlockStr(R.answers[b], BN[b]);
     if (info.some(function(x){ return x && x.h; })) {
@@ -1619,7 +1630,8 @@ function renderStats(){
       if (fOx === 'blank' && mine[i]) continue;
       if (fCat === 'hissu' && !isHissu(b)) continue;
       if (fCat === 'gr' && isHissu(b)) continue;
-      if (fDepts.length && !((info[i] || {}).g || []).some(function(t){ return fDepts.indexOf(t) >= 0; })) continue;
+      if (fReq && !(R.reqCnt && R.reqCnt[b + (i + 1)])) continue;
+      if (fDeptOff.length && !((info[i] || {}).g || []).some(function(t){ return fDeptOff.indexOf(t) < 0; })) continue;
       if (useRate) { var rt = rateOf(b, i); if (rt === null || rt < fRmin || rt > fRmax + 1e-9) continue; }
       if (searching && (idq ? (b + (i + 1)).toLowerCase() !== q : qHay(b, i).indexOf(q) < 0)) continue;
       list.push([b, i]);
@@ -1629,8 +1641,9 @@ function renderStats(){
   if (fOx !== 'all') conds.push({ x: '間違えた問題', o: '正解した問題', blank: '未回答' }[fOx]);
   if (fCat !== 'all') conds.push(fCat === 'hissu' ? '必修' : '一般・臨床');
   if (useRate) conds.push('正答率' + fRmin + '〜' + fRmax + '%');
-  if (fDepts.length) conds.push(fDepts.join('・'));
-  var where = searching ? '「' + esc(fQ.trim()) + '」' : (fBlk === 'all' ? '全ブロック' : fBlk);
+  if (fDeptOff.length) { var don = dl.filter(function(t){ return fDeptOff.indexOf(t) < 0; }); conds.push(!don.length ? '診療科なし' : don.length <= 3 ? don.join('・') : '診療科' + don.length + '科目'); }
+  if (fReq) conds.unshift('検討依頼あり');
+  var where = searching ? '「' + esc(fQ.trim()) + '」' : ((fReq || fBlk === 'all') ? '全ブロック' : fBlk);
   var cnt = where + '　<b>' + list.length + '問</b><span>（' + total + '問中' + (conds.length ? '・' + esc(conds.join('・')) : '') + '）</span>';
   if (loadingAny) cnt += '<span class="ld">問題文を読み込み中…</span>';
   else if (errAny) cnt += '<span class="ld">問題文を読み込めませんでした（統計は見られます）</span>';
@@ -1654,8 +1667,24 @@ $('f-cat').addEventListener('click', function(e){ var t = e.target.closest('[dat
 $('f-tog').onclick = function(){ fBox = !fBox; renderStats(); };
 $('f-rmin').onchange = function(){ fRmin = Number(this.value); if (fRmin > fRmax) fRmax = fRmin; fMore = 60; renderStats(); };
 $('f-rmax').onchange = function(){ fRmax = Number(this.value); if (fRmax < fRmin) fRmin = fRmax; fMore = 60; renderStats(); };
-$('f-dept').addEventListener('change', function(e){ var t = e.target.getAttribute('data-dept'); if (t == null) return; var k = fDepts.indexOf(t); if (e.target.checked && k < 0) fDepts.push(t); if (!e.target.checked && k >= 0) fDepts.splice(k, 1); fMore = 60; renderStats(); });
-$('f-reset').onclick = function(){ fCat = 'all'; fDepts = []; fRmin = 0; fRmax = 100; fMore = 60; renderStats(); };
+$('f-dept').addEventListener('change', function(e){ var t = e.target.getAttribute('data-dept'); if (t == null) return; var k = fDeptOff.indexOf(t); if (!e.target.checked && k < 0) fDeptOff.push(t); if (e.target.checked && k >= 0) fDeptOff.splice(k, 1); fMore = 60; renderStats(); });
+$('f-dall').addEventListener('click', function(e){ var t = e.target.closest('[data-dall]'); if (!t) return; fDeptOff = t.getAttribute('data-dall') === '1' ? [] : deptList(); fMore = 60; renderStats(); });
+$('f-reset').onclick = function(){ fCat = 'all'; fDeptOff = []; fRmin = 0; fRmax = 100; fMore = 60; renderStats(); };
+// 検討依頼をまとめて見る：依頼のある問題だけを全ブロックから出し、内容を開いておく
+$('f-req').onclick = function(){
+  fReq = !fReq; fMore = 60;
+  if (fReq) {
+    for (var q in (R.reqCnt || {})) OPEN['r' + q] = true;
+    var need = Object.keys(R.reqCnt || {}).some(function(q){ return !Array.isArray(REQL[q]); });
+    if (need) {
+      for (var q2 in R.reqCnt) if (!Array.isArray(REQL[q2])) REQL[q2] = 'loading';
+      call('apiReqAll', [S.code, S.row], function(all){ for (var q3 in R.reqCnt) REQL[q3] = (all && all[q3]) || []; reqRerender(); },
+        function(e){ for (var q4 in R.reqCnt) if (REQL[q4] === 'loading') REQL[q4] = 'err'; toast(errMsg(e)); reqRerender(); });
+    }
+    window.scrollTo(0, $('res-stats').offsetTop - 10);
+  }
+  renderStats();
+};
 $('cards').addEventListener('input', onReqInput); $('cards').addEventListener('change', onReqInput);
 $('cards').addEventListener('click', function(e){ if (onReqClick(e)) return; if (e.target.closest('[data-fmore]')) { fMore += 60; renderStats(); return; } var t = e.target.closest('[data-more]'); if (!t) return; var k = t.getAttribute('data-more'); OPEN[k] = !OPEN[k]; renderStats(); });
 // ---------- ランキング ----------
