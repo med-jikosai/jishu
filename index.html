@@ -8,7 +8,7 @@
 /* Apps Script の google.script.run と同じ使い方で、Googleのログイン情報を送らずにサーバーを呼ぶ */
 (function(){
   var API = 'https://script.google.com/macros/s/AKfycbzzpBwhhcDJEOE5SQlvWHwvWYNgrU4xGrNJO8j5JXHPBsKbpBHimZibp3KoFDRKnU-t/exec';
-  var NAMES = ['apiStart','apiPing','apiLoad','apiSave','apiFinalize','apiResult','apiQText','apiRequest','apiReqList', 'apiReqAll'];
+  var NAMES = ['apiStart','apiPing','apiLoad','apiSave','apiFinalize','apiResult','apiQText','apiQTextAll','apiRequest','apiReqList', 'apiReqAll'];
   function runner(ok, ng){
     var r = {
       withSuccessHandler: function(h){ return runner(h, ng); },
@@ -1143,7 +1143,7 @@ function show(id){
 }
 var toastT;
 function toast(msg){ var t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('on'); }, 2600); }
-function loading(on){ $('loading').hidden = !on; }
+function loading(on){ $('loading').hidden = !on; if (!on) { clearInterval(LST_T); $('lsteps').hidden = true; $('lspin').hidden = false; } }
 
 // ---------- 動き（アニメーション）の部品 ----------
 function fxReplay(el, cls, ms){
@@ -1182,8 +1182,8 @@ function loadSteps(list){
 function loadStepsDone(cb){
   clearInterval(LST_T);
   var els = $('lsteps').querySelectorAll('.lst');
-  Array.prototype.forEach.call(els, function(e, k){ setTimeout(function(){ e.className = 'lst done'; }, k * 110); });
-  setTimeout(function(){ $('loading').hidden = true; $('lsteps').hidden = true; $('lspin').hidden = false; cb && cb(); }, els.length * 110 + 260);
+  Array.prototype.forEach.call(els, function(e, k){ setTimeout(function(){ e.className = 'lst done'; }, k * 50); });
+  setTimeout(function(){ $('loading').hidden = true; $('lsteps').hidden = true; $('lspin').hidden = false; cb && cb(); }, els.length * 50 + 120);
 }
 function fxSeg(sel, idx, n){ var el = typeof sel === 'string' ? document.querySelector(sel) : sel; if (!el) return; el.style.setProperty('--n', n); el.style.setProperty('--i', idx); }
 var JUST = '';
@@ -1208,7 +1208,7 @@ function clearLocal(){ try { localStorage.removeItem(LS_KEY); } catch(e){} }
 function applyServer(st){
   var local = loadLocal();
   S.code = st.code; S.row = st.row; S.grade = st.grade; S.status = st.status;
-  S.published = st.published; S.openAt = st.openAt; S.resAt = st.resAt || null; S.needAll = !!st.needAll; if (st.picks) S.picks = st.picks; S.offset = st.now - Date.now(); if (st.counts) S.counts = st.counts;
+  S.published = st.published; S.openAt = st.openAt; S.resAt = st.resAt || null; S.needAll = !!st.needAll; if (st.picks) S.picks = st.picks; S.offset = st.now - Date.now(); if (st.counts) S.counts = st.counts; S.res = st.res || null;
   S.answers = {}; S.dirty = {};
   BLOCKS.forEach(function(b){ S.answers[b[0]] = parseBlockStr(st.answers[b[0]], b[1]); });
   S.linkSaved = (INIT_CODE === st.code);
@@ -1262,11 +1262,27 @@ function openCode(code, row, fromLocal){
   var local = loadLocal();
   // この端末に入力途中のデータがあれば、サーバーを待たずにすぐ表示する
   var quick = local && local.code === code && local.status !== 'final' && local.answers;
+  // 前に見た結果がこの端末にあれば、それをすぐ出して、裏で最新にする
+  var cres = (local && local.code === code && local.status === 'final') ? resCacheGet(code) : null;
+  if (cres) {
+    S.code = code; S.row = local.row || 0; S.grade = local.grade; S.status = 'final'; S.published = true; S.linkSaved = true;
+    gotResult(cres);
+    call('apiLoad', [code, row || 0], function(st){
+      if (st.status === 'final' && st.published && st.res) { applyServer(st); var r1 = S.res; S.res = null; updateResult(r1); saveLocal(); }
+      else { applyServer(st); saveLocal(); route(); }
+    }, function(e){
+      var m = errMsg(e);
+      if (isClosedErr(m)) { resCacheClear(); showClosed(false); call('apiPing', [], function(r){ if (r && r.accepting === false) showClosed(!!r.published); }, function(){}); }
+    });
+    return;
+  }
   if (quick) {
     S.code = local.code; S.row = local.row || 0; S.grade = local.grade; S.status = 'draft';
     S.answers = {}; BLOCKS.forEach(function(b){ var a = (local.answers[b[0]] || []).slice(0, b[1]); while (a.length < b[1]) a.push(''); S.answers[b[0]] = a; });
     S.dirty = local.dirty || {}; S.linkSaved = !!local.linkSaved || INIT_CODE === code; S.counts = local.counts || S.counts; if (local.picks) S.picks = local.picks;
     route();
+  } else if (local && local.code === code && local.status === 'final') {
+    loadSteps(['点数を計算しています', 'みんなの平均・分布を集計しています', '画面を準備しています']);
   } else {
     loading(true);
   }
@@ -1289,7 +1305,7 @@ function openCode(code, row, fromLocal){
 }
 function route(){
   if (S.status === 'final') {
-    if (S.published) loadResult(); else showSave('done');
+    if (S.published) { if (S.res) { var r0 = S.res; S.res = null; gotResult(r0); } else loadResult(); } else showSave('done');
   } else if (!S.linkSaved) {
     showSave('start');
   } else {
@@ -1647,7 +1663,7 @@ function finalize(){
     loading(false);
     applyServer(st);
     S.linkSaved = true; saveLocal();
-    if (S.published) loadResult(); else showSave('done');
+    if (S.published) { if (S.res) { var r0 = S.res; S.res = null; gotResult(r0); } else loadResult(); } else showSave('done');
   }, function(e){ loading(false); resetKnob(); var m = errMsg(e); if (isClosedErr(m)) showClosed(S.published); else toast(m); });
 }
 
@@ -1662,8 +1678,41 @@ function gotResult(r){
     R = r; SKEW = r.now ? r.now - Date.now() : 0; renderDl(); QT = {}; OPEN = {}; fGrp = firstOpen(); RK = { kind: 'hard', blk: 'all', grp: fGrp }; fBlk = 'A'; fOx = 'all'; fCat = 'all'; fDeptOff = []; fReq = false; REQL = {}; fRmin = 0; fRmax = 100; fBox = false; fQ = ''; fMore = 60; $('f-q').value = ''; $('f-qx').hidden = true;
     fSel = ''; RK.sel = ''; $('ab-who').textContent = R.grade + '年　コード ' + fmtCode(S.code);
     SEG_NOW = ''; DM_PREV = ''; FX_SIG = ''; FX_RSIG = '';
+    prefetchQText();
     renderScore(); renderStats(); show('scr-result'); setSeg('score');
+    resCachePut(S.code, r);
   }
+}
+// ---------- 速く開くための保存（この端末の中だけ） ----------
+function resCacheGet(code){ try { var c = JSON.parse(localStorage.getItem('tk_res') || 'null'); return c && c.code === code ? c.r : null; } catch(e){ return null; } }
+function resCachePut(code, r){ try { localStorage.setItem('tk_res', JSON.stringify({ code: code, r: r })); } catch(e){} }
+function resCacheClear(){ try { localStorage.removeItem('tk_res'); localStorage.removeItem('tk_qt'); } catch(e){} }
+function resSig(r){ var o = {}; for (var k in r) if (k !== 'now') o[k] = r[k]; return JSON.stringify(o); }
+// 裏で取ってきた最新の結果に差し替える（絞り込みや開いている画面はそのまま）
+function updateResult(r){
+  if (!R || resSig(R) === resSig(r)) { if (R) { R.now = r.now; SKEW = r.now ? r.now - Date.now() : 0; renderDl(); } return; }
+  R = r; SKEW = r.now ? r.now - Date.now() : 0; renderDl(); resCachePut(S.code, r);
+  if (!isOpen(fGrp)) fGrp = firstOpen();
+  renderScore();
+  if (!$('res-stats').hidden) renderStats();
+  if (!$('res-rank').hidden) renderRank();
+}
+// 問題文はまとめて1回で取る。前に取ったものがあれば先に使う
+var QT_REQ = false;
+function prefetchQText(){
+  try { var c = JSON.parse(localStorage.getItem('tk_qt') || 'null'); if (c && c.qt) BIDS.forEach(function(b){ if (Array.isArray(c.qt[b]) && !Array.isArray(QT[b])) QT[b] = c.qt[b]; }); } catch(e){}
+  if (QT_REQ) return; QT_REQ = true;
+  BIDS.forEach(function(b){ if (!QT[b]) QT[b] = 'loading'; });
+  call('apiQTextAll', [S.code, S.row], function(all){
+    QT_REQ = false; if (!all) return;
+    var changed = false;
+    BIDS.forEach(function(b){ var v = all[b] || []; if (JSON.stringify(QT[b]) !== JSON.stringify(v)) { QT[b] = v; changed = true; } });
+    try { localStorage.setItem('tk_qt', JSON.stringify({ qt: all })); } catch(e){}
+    if (changed) { if (!$('res-stats').hidden) renderStats(); if (!$('res-rank').hidden) renderRank(); }
+  }, function(){
+    QT_REQ = false; BIDS.forEach(function(b){ if (QT[b] === 'loading') QT[b] = undefined; });
+    if (!$('res-stats').hidden) renderStats(); if (!$('res-rank').hidden) renderRank();
+  });
 }
 function syncMd(){ $('scr-result').classList.toggle('md', DESK.matches && $('res-score').hidden); }
 var SEG_NOW = '';
@@ -1793,11 +1842,8 @@ function buildCsv(rowSel, colSel, qtAll){
 function loadAllQText(done){
   var need = BIDS.filter(function(b){ return !Array.isArray(QT[b]) && (R.info[b] || []).some(function(x){ return x && x.h; }); });
   if (!need.length) { done(); return; }
-  var left = need.length;
-  need.forEach(function(b){
-    QT[b] = 'loading';
-    call('apiQText', [b, S.code, S.row], function(r){ QT[b] = r || []; if (--left === 0) done(); }, function(){ QT[b] = 'err'; if (--left === 0) done(); });
-  });
+  call('apiQTextAll', [S.code, S.row], function(all){ BIDS.forEach(function(b){ QT[b] = (all && all[b]) || []; }); done(); },
+    function(){ need.forEach(function(b){ if (!Array.isArray(QT[b])) QT[b] = 'err'; }); done(); });
 }
 // 書き出しパネルの選択（PDF/CSV・レイアウト）。チェックの状態は作り直しても残す
 var OUTSEL = null;
@@ -2071,7 +2117,7 @@ function renderDist(){
 $('res-score').addEventListener('click', function(e){ var t = e.target.closest('[data-dm]'); if (t) { DM = t.getAttribute('data-dm'); renderDist(); } });
 var QT = {}, OPEN = {};
 function loadQText(blk){
-  if (QT[blk]) return;
+  if (QT[blk] || QT_REQ) return;
   QT[blk] = 'loading';
   call('apiQText', [blk, S.code, S.row], function(r){ QT[blk] = r || []; reQText(blk); },
     function(){ QT[blk] = 'err'; reQText(blk); });
