@@ -821,7 +821,6 @@ button.kpi.cta .go{animation:fxNudge 2.4s ease-in-out infinite}
 .fx-stag>:nth-child(2){animation-delay:.06s}.fx-stag>:nth-child(3){animation-delay:.12s}.fx-stag>:nth-child(4){animation-delay:.18s}.fx-stag>:nth-child(5){animation-delay:.24s}.fx-stag>:nth-child(6){animation-delay:.3s}.fx-stag>:nth-child(7){animation-delay:.36s}.fx-stag>:nth-child(n+8){animation-delay:.42s}
 .topaside .ft{animation:fxInR .5s var(--ez) both}
 .topaside .ft:nth-of-type(2){animation-delay:.12s}.topaside .ft:nth-of-type(3){animation-delay:.24s}
-#fxconf{position:fixed;inset:0;pointer-events:none;z-index:70}
 @media (hover:hover) and (pointer:fine){
   .qcard,.kpi,.sc-l,.sc-r,.devcard{transition:transform .25s var(--ez),box-shadow .25s ease}
   .qcard:hover,.kpi:hover,.sc-l:hover,.sc-r:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(10,10,10,.08)}
@@ -1019,7 +1018,6 @@ button.kpi.cta .go{animation:fxNudge 2.4s ease-in-out infinite}
     <label class="shtog"><input type="checkbox" id="sh-hide"> 点数を隠す（得点率だけ出す）</label>
     <p class="shnote" id="sh-note" hidden></p>
     <button class="btn pri" id="sh-share">共有する（LINEなど）</button>
-    <button class="btn sec" id="sh-save" style="margin-top:8px">画像を保存</button>
     <button class="btn" id="sh-close" style="margin-top:4px;color:var(--mut);font-size:15px;min-height:44px">閉じる</button>
   </div>
 </div>
@@ -1172,26 +1170,6 @@ document.addEventListener('pointerdown', function(e){
   sp.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (e.clientX - r.left - d / 2) + 'px;top:' + (e.clientY - r.top - d / 2) + 'px';
   t.appendChild(sp); setTimeout(function(){ if (sp.parentNode) sp.parentNode.removeChild(sp); }, 650);
 }, { passive: true });
-// 紙吹雪（入力の終了・初めて結果を開いたとき・ブロック完了）
-function fxConfetti(x, y, n, spread){
-  var cv = document.createElement('canvas'); cv.id = 'fxconf'; document.body.appendChild(cv);
-  var dpr = Math.min(2, window.devicePixelRatio || 1), W = innerWidth, H = innerHeight;
-  cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
-  var g = cv.getContext('2d'); g.scale(dpr, dpr);
-  var cols = ['#0066ff', '#22c55e', '#ffe145', '#ff5a64', '#2a2a2a', '#40f2b4', '#8fb8ff'], ps = [];
-  x = x == null ? W / 2 : x; y = y == null ? H * 0.32 : y; n = n || 140; spread = spread || 1;
-  for (var i = 0; i < n; i++) { var a = Math.random() * Math.PI * 2, v = (4 + Math.random() * 9) * spread;
-    ps.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 6 * spread, w: 5 + Math.random() * 6, h: 3 + Math.random() * 5, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[i % cols.length], o: 1 }); }
-  var t0 = null, dur = 2200;
-  var frame = function(ts){
-    if (t0 === null) t0 = ts; var k = (ts - t0) / dur;
-    g.clearRect(0, 0, W, H);
-    ps.forEach(function(p){ p.vy += .32; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.o = Math.max(0, 1 - Math.max(0, k - .55) / .45);
-      g.save(); g.globalAlpha = p.o; g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); g.restore(); });
-    if (k < 1) requestAnimationFrame(frame); else cv.remove();
-  };
-  requestAnimationFrame(frame);
-}
 // 結果を開くときの段階表示
 var LST_T = null;
 function loadSteps(list){
@@ -1501,7 +1479,7 @@ function updateTabCount(){
   var t = document.querySelector('.tab[data-b="' + cur.b + '"]'); if (!t) return;
   var f = filled(cur.b), was = t.classList.contains('done');
   t.querySelector('small').textContent = f + '/' + BN[cur.b]; t.classList.toggle('done', f === BN[cur.b]); t.style.setProperty('--p', (f / BN[cur.b]).toFixed(3));
-  if (!was && f === BN[cur.b]) { fxReplay(t, 'fx-done', 700); var r = t.getBoundingClientRect(); fxConfetti(r.left + r.width / 2, r.top + r.height / 2, 46, .6); }
+  if (!was && f === BN[cur.b]) fxReplay(t, 'fx-done', 700);
 }
 Array.prototype.forEach.call(document.querySelectorAll('.k'), function(k){
   k.addEventListener('click', function(){
@@ -1669,7 +1647,7 @@ function finalize(){
     loading(false);
     applyServer(st);
     S.linkSaved = true; saveLocal();
-    if (S.published) loadResult(); else { showSave('done'); setTimeout(function(){ fxConfetti(); }, 350); }
+    if (S.published) loadResult(); else showSave('done');
   }, function(e){ loading(false); resetKnob(); var m = errMsg(e); if (isClosedErr(m)) showClosed(S.published); else toast(m); });
 }
 
@@ -1685,8 +1663,6 @@ function gotResult(r){
     fSel = ''; RK.sel = ''; $('ab-who').textContent = R.grade + '年　コード ' + fmtCode(S.code);
     SEG_NOW = ''; DM_PREV = ''; FX_SIG = ''; FX_RSIG = '';
     renderScore(); renderStats(); show('scr-result'); setSeg('score');
-    var ck = 'tk_conf_' + S.code;
-    try { if (!localStorage.getItem(ck)) { localStorage.setItem(ck, '1'); setTimeout(function(){ fxConfetti(); }, 900); } } catch(e){}
   }
 }
 function syncMd(){ $('scr-result').classList.toggle('md', DESK.matches && $('res-score').hidden); }
@@ -2001,14 +1977,6 @@ function openShare(){
 }
 function closeShare(){ $('sharebox').hidden = true; }
 function cardFile(){ return new File([shareBlob], 'jikosai_result.png', { type: 'image/png' }); }
-function saveCard(){
-  if (!shareBlob) return;
-  try {
-    var a = document.createElement('a'); a.href = shareUrl; a.download = 'jikosai_result.png';
-    document.body.appendChild(a); a.click(); a.remove();
-    if (isLineApp()) shareNote('保存できないときは、上の画像を長押しして「保存」を選んでください。');
-  } catch(e){ shareNote('上の画像を長押しして保存してください。'); }
-}
 function shareCard(){
   if (!shareBlob) return;
   var f;
@@ -2016,15 +1984,14 @@ function shareCard(){
   if (f && navigator.canShare && navigator.canShare({ files: [f] }) && navigator.share) {
     navigator.share({ files: [f] }).catch(function(err){
       if (err && err.name === 'AbortError') return;
-      shareNote('共有できませんでした。「画像を保存」か、画像の長押しで保存してからLINEで送ってください。');
+      shareNote('共有できませんでした。上の画像を長押しして保存してから、LINEで送ってください。');
     });
   } else {
-    shareNote('この画面からは直接共有できません。「画像を保存」か、上の画像を長押しして保存してから、LINEで送ってください。');
+    shareNote('この画面からは直接共有できません。上の画像を長押しして保存してから、LINEで送ってください。');
   }
 }
 $('sh-hide').addEventListener('change', renderShareCard);
 $('sh-share').onclick = shareCard;
-$('sh-save').onclick = saveCard;
 $('sh-close').onclick = closeShare;
 $('sharebox').addEventListener('click', function(e){ if (e.target === $('sharebox')) closeShare(); });
 document.addEventListener('click', function(e){ if (e.target && (e.target.id === 'btn-sharecard' || e.target.id === 'ab-share')) openShare(); });
@@ -2210,7 +2177,6 @@ function onReqClick(e){
   t.classList.add('fx-busy'); t.disabled = true;
   call('apiRequest', [{ g: R.grade, q: qid, t: d.t, c: d.c, r: d.r, f: d.f, n: d.n, k: INV }], function(){
     t.classList.remove('fx-busy'); t.classList.add('fx-ok');
-    var tr = t.getBoundingClientRect(); fxConfetti(tr.left + tr.width / 2, tr.top, 40, .55);
     setTimeout(function(){
     REQ_SENT[qid] = 1; try { localStorage.setItem(REQ_KEY, JSON.stringify(REQ_SENT)); } catch(e2){}
     if (R.grade === '5') { R.reqCnt = R.reqCnt || {}; R.reqCnt[qid] = (R.reqCnt[qid] || 0) + 1; delete REQL[qid]; }
