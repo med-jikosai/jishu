@@ -351,6 +351,10 @@ table.rt th.mine,table.rt td.mine{background:#e5f0ff}
   .sc-l table.rt{margin-bottom:0;font-size:15px}
   .sc-r .hist{height:150px}
   #res-score .csvbox{background:#fff;border:1px solid #ebebe9;border-radius:16px;padding:18px 20px}
+  #res-score .csvbox .fmtsel{max-width:360px}
+  #res-score .csvbox .csvgrid{grid-template-columns:repeat(4,minmax(0,1fr));max-width:760px}
+  #res-score #btn-csv{display:inline-block;width:auto;min-width:300px}
+  #res-score .devcard{background:#fff}
 
   /* 問題別・ランキング：一覧と詳細を並べる（画面の高さに合わせて中だけスクロール） */
   #scr-result.md{height:100vh;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding-bottom:16px}
@@ -484,6 +488,15 @@ textarea.reqin,input.reqin{width:100%;border:1.5px solid #d0d0cc;border-radius:8
 .reqbtns .reqsend{flex:1;min-height:44px}
 .csvbox{margin-top:22px;padding:14px;border:1.5px solid var(--bd);border-radius:12px;background:#fafaf8}
 .csvlbl{font-size:13px;font-weight:600;margin:8px 0 4px}
+.ostep{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:14px;font-weight:600;margin:14px 0 6px}
+.ostep span{width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.ostep small{flex-basis:100%;margin-left:30px;font-size:11.5px;font-weight:400;color:var(--mut)}
+.csvck em{font-style:normal;color:var(--mut);font-size:12px;margin-left:6px}
+.oord{display:flex;flex-wrap:wrap;gap:6px}
+.oord button{border:1px solid var(--bd2);background:#fff;border-radius:9999px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--ink)}
+.oord button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.osum{margin:14px 0 6px;font-size:13.5px;color:var(--mut)}
+.osum b{color:var(--ink);font-size:16px}
 .csvgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
 .csvck{display:flex;align-items:center;gap:7px;font-size:14px;min-height:34px}
 .csvck input{width:19px;height:19px}
@@ -634,6 +647,21 @@ table.rt th.mine,table.rt td.mine{background:#e5f0ff}
 /* 学年の選択は「2つから選ぶ」ので、primary（青）を並べずダークのピルにする */
 [data-grade].btn.pri{background:#333;color:#fff}
 [data-grade].btn.pri:hover{background:#1f1f1f}
+/* 太さは2段階（本文400・強調600）にそろえる */
+b,strong,th,h1,h2,h3,h4,button{font-weight:600}
+.btn,.k,.tab{font-weight:600}
+/* 保存ボタンは「ダーク」（青い primary は共有ボタンだけ） */
+.btn.dark{background:#333;color:#fff}
+.btn.dark:hover{background:#1f1f1f}
+/* ほかの端末で開く */
+.devcard{display:flex;align-items:center;gap:12px;margin-top:12px;padding:14px 16px;border-radius:16px;background:var(--bg)}
+.devcard>div{flex:1;min-width:0}
+.devcard b{display:block;font-size:14px}
+.devcard span{display:block;font-size:12px;color:var(--mut)}
+.devcard .btn{width:auto;min-height:40px;padding:8px 16px;font-size:14px;flex-shrink:0}
+#devbox .qr{width:200px;height:200px}
+.abbtn2{border:1px solid var(--bd2);background:#fff;color:var(--ink);font-size:14px;border-radius:9999px;padding:7px 16px;margin-right:8px}
+#printarea h2.psec{font-size:12pt;margin:5mm 0 2mm;padding:1mm 0 1mm 2mm;border-left:3pt solid #2a2a2a;break-after:avoid}
 /* 禁忌肢（AIの予想） */
 .kinb{display:inline-block;margin-left:6px;font-style:normal;font-size:11px;font-weight:600;color:var(--red);border:1px solid var(--red);border-radius:9999px;padding:0 7px;vertical-align:1px}
 .kinbox{margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:#ffebeb;font-size:13px;line-height:1.7}
@@ -800,7 +828,7 @@ table.rt th.mine,table.rt td.mine{background:#e5f0ff}
 <!-- ⑧⑨ 成績・統計 -->
 <section id="scr-result" class="scr" hidden style="padding-top:16px">
   <div class="dlbar" id="dlbar" hidden></div>
-  <div class="appbar"><div class="ab-l">統一試験 自己採点<span id="ab-who"></span></div><div class="seg"><button id="seg-score" class="on">成績</button><button id="seg-stats">問題別</button><button id="seg-rank">ランキング</button></div><div class="ab-r"><button class="abbtn" id="ab-share">結果カードを共有</button></div></div>
+  <div class="appbar"><div class="ab-l">統一試験 自己採点<span id="ab-who"></span></div><div class="seg"><button id="seg-score" class="on">成績</button><button id="seg-stats">問題別</button><button id="seg-rank">問題ランキング</button></div><div class="ab-r"><button class="abbtn2" data-dev="1">ほかの端末で開く</button><button class="abbtn" id="ab-share">結果カードを共有</button></div></div>
   <div id="res-score"></div>
   <div id="res-stats" hidden>
    <div class="fside">
@@ -851,6 +879,20 @@ table.rt th.mine,table.rt td.mine{background:#e5f0ff}
     <button class="btn pri" id="sh-share">共有する（LINEなど）</button>
     <button class="btn sec" id="sh-save" style="margin-top:8px">画像を保存</button>
     <button class="btn" id="sh-close" style="margin-top:4px;color:var(--mut);font-size:15px;min-height:44px">閉じる</button>
+  </div>
+</div>
+
+<div class="modal" id="devbox" hidden role="dialog" aria-modal="true" aria-label="ほかの端末で開く">
+  <div class="mbox shb c">
+    <p class="h3" style="margin:0 0 4px">ほかの端末で開く</p>
+    <p class="mut xs" style="margin:0 0 6px">PC・iPadなどでこのQRを読み取るか、リンクを開くと、同じ結果を見られます。</p>
+    <div class="qr" id="devqr"></div>
+    <div class="codelbl">ユーザー識別コード</div>
+    <div class="code-big" id="devcode" style="margin-bottom:10px"></div>
+    <button class="btn pri" id="dev-copy">リンクをコピー</button>
+    <a class="btn sec js-line" id="dev-line" target="_blank" rel="noopener" style="margin-top:8px">LINEで自分に送る</a>
+    <p class="mut xs" style="margin:10px 0 0;text-align:left">このリンクとコードは、あなた専用です。ほかの人に教えると、その人もあなたの結果を見られます。</p>
+    <button class="btn" id="dev-close" style="margin-top:4px;color:var(--mut);font-size:15px;min-height:44px">閉じる</button>
   </div>
 </div>
 
@@ -1440,6 +1482,17 @@ function setSeg(w){
   window.scrollTo(0,0);
 }
 $('seg-score').onclick = function(){ setSeg('score'); };
+// ほかの端末で開く（QR・コード・リンク）
+function openDev(){
+  try { var qr = qrcode(0, 'M'); qr.addData(myLink()); qr.make(); $('devqr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch(e){ $('devqr').textContent = ''; }
+  $('devcode').textContent = fmtCode(S.code);
+  $('dev-line').href = 'https://line.me/R/share?text=' + encodeURIComponent('統一試験 自己採点（自分用リンク）\nコード：' + fmtCode(S.code) + '\n' + myLink());
+  $('devbox').hidden = false;
+}
+$('dev-copy').onclick = function(){ copyText(myLink(), 'リンクをコピーしました'); };
+$('dev-close').onclick = function(){ $('devbox').hidden = true; };
+$('devbox').addEventListener('click', function(e){ if (e.target.id === 'devbox') $('devbox').hidden = true; });
+document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('[data-dev]')) openDev(); });
 $('res-score').addEventListener('click', function(e){ if (!e.target.closest('#kpi-wrong')) return; fOx = 'x'; fBlk = 'all'; fSel = ''; setSeg('stats'); });
 $('seg-stats').onclick = function(){ setSeg('stats'); };
 $('seg-rank').onclick = function(){ setSeg('rank'); };
@@ -1458,50 +1511,86 @@ function statNote(g){
 function isHissu(b){ return b === 'B' || b === 'E'; }
 function expHtml(t){ return esc(t).replace(/【([^】\n]{1,24})】/g, '<b class="exk">【$1】</b>'); }
 // ---------- 自分の結果をCSVで保存（統計は含めない） ----------
-var CSV_ROWS = [['wrong','間違えた問題',1],['blank','空欄の問題',1],['right','正解した問題',0],['none','採点対象外の問題',0]];
-var CSV_COLS = [['text','問題文',1],['choices','選択肢 a〜e',1],['mine','自分の回答',1],['key','正答',1],['ox','○×',1]];
-var OUTFMT = 'pdf', PDFLAY = 'basic';
+// ---------- 自分の結果を保存（PDF／CSV） ----------
+// 含める問題・含める内容はチェックボックス、並べ方は選ぶだけ。問題文と選択肢はいつも入る
+var CSV_ROWS = [['wrong','間違えた',1],['blank','空欄',1],['right','正解した',0],['none','採点対象外',0]];
+var CSV_COLS = [['key','正答',1],['mine','自分の回答',1],['ox','○×',1],['exp','解説',0],['rate','選択率・正答率',0]];
+var OUT_ORDERS = [['no','問題番号順'],['ox','間違えた問題を先に'],['cat','必修 → 一般・臨床'],['rate','正答率の低い順']];
+var OUTFMT = 'pdf', OUTORD = 'no';
+function outCat(b, i){ var ok = R.correct[b][i], my = parseBlockStr(R.answers[b], BN[b])[i] || ''; return ok === null ? 'none' : !my ? 'blank' : ok ? 'right' : 'wrong'; }
+function outCounts(){ var c = { wrong: 0, blank: 0, right: 0, none: 0 }; BIDS.forEach(function(b){ for (var i = 0; i < BN[b]; i++) c[outCat(b, i)]++; }); return c; }
 function csvPanelHtml(){
-  var ck = function(grp, x){ return '<label class="csvck"><input type="checkbox" data-csv="' + grp + ':' + x[0] + '"' + (x[2] ? ' checked' : '') + '> ' + x[1] + '</label>'; };
-  var pdf = OUTFMT === 'pdf';
+  var pdf = OUTFMT === 'pdf', cnt = outCounts(), canRate = !!printGrp();
+  var ck = function(grp, x, extra){ return '<label class="csvck"><input type="checkbox" data-csv="' + grp + ':' + x[0] + '"' + (x[2] ? ' checked' : '') + '><span>' + x[1] + (extra || '') + '</span></label>'; };
+  var rows = CSV_ROWS.filter(function(x){ return x[0] === 'wrong' || x[0] === 'right' || cnt[x[0]] > 0; });
+  var cols = CSV_COLS.filter(function(x){ return x[0] !== 'rate' || canRate; });
+  var ords = OUT_ORDERS.filter(function(x){ return x[0] !== 'rate' || canRate; });
+  if (OUTORD === 'rate' && !canRate) OUTORD = 'no';
   return '<div class="csvbox" id="outbox"><p class="h3" style="margin-top:0">自分の結果を保存</p>' +
     '<div class="fmtsel"><button data-fmt="pdf" class="' + (pdf ? 'on' : '') + '">PDF</button><button data-fmt="csv" class="' + (pdf ? '' : 'on') + '">CSV</button></div>' +
-    (pdf ? '<p class="mut xs" style="margin:0 0 8px">印刷の画面が開きます。「PDFとして保存」（iPhoneは共有ボタン→「プリント」→ピンチで広げて保存）を選んでください。</p>' +
-      '<div class="csvlbl">レイアウト</div><div class="fmtsel"><button data-lay="basic" class="' + (PDFLAY === 'basic' ? 'on' : '') + '">問題・正答・自分の回答</button><button data-lay="full" class="' + (PDFLAY === 'full' ? 'on' : '') + '">＋解説・選択率</button></div>'
-      : '<p class="mut xs" style="margin:0 0 8px">AIに渡して復習するときなどに使えます。みんなの正答率などの統計は含みません。</p>') +
-    '<div class="csvlbl">含める問題</div><div class="csvgrid">' + CSV_ROWS.map(function(x){ return ck('row', x); }).join('') + '</div>' +
-    (pdf ? '' : '<div class="csvlbl">含める項目 <span class="mut" style="font-weight:600">（問題番号は必ず入ります）</span></div><div class="csvgrid">' + CSV_COLS.map(function(x){ return ck('col', x); }).join('') + '</div>') +
-    '<button class="btn pri" id="btn-csv" style="margin-top:10px">' + (pdf ? 'PDFを作る' : 'CSVを保存') + '</button>' +
+    '<p class="mut xs" style="margin:0 0 6px">' + (pdf ? '印刷の画面が開きます。「PDFとして保存」（iPhoneは共有ボタン→「プリント」→ピンチで広げて保存）を選んでください。' : 'AIに渡して復習するときなどに使えます。') + '</p>' +
+    '<div class="ostep"><span class="on">1</span>含める問題</div><div class="csvgrid">' + rows.map(function(x){ return ck('row', x, '<em>' + cnt[x[0]] + '問</em>'); }).join('') + '</div>' +
+    '<div class="ostep"><span class="on">2</span>含める内容<small>問題番号・問題文・選択肢はいつも入ります</small></div><div class="csvgrid">' + cols.map(function(x){ return ck('col', x); }).join('') + '</div>' +
+    '<div class="ostep"><span class="on">3</span>並べ方</div><div class="oord">' + ords.map(function(x){ return '<button data-ord="' + x[0] + '" class="' + (OUTORD === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+    '<p class="osum" id="outsum"></p>' +
+    '<button class="btn dark" id="btn-csv" style="margin-top:4px">' + (pdf ? 'PDFを作る' : 'CSVを保存') + '</button>' +
     (/github\.io$/.test(location.hostname) ? '' : '<p class="mut xs" style="margin:6px 0 0">保存できないときは、新しいURL（med-jikosai.github.io/jishu）で開いてお試しください。</p>') + '</div>';
 }
+function outSel(){
+  var rowSel = {}, colSel = {};
+  Array.prototype.forEach.call(document.querySelectorAll('#outbox [data-csv]'), function(c){ var p = c.getAttribute('data-csv').split(':'); (p[0] === 'row' ? rowSel : colSel)[p[1]] = c.checked; });
+  return { row: rowSel, col: colSel };
+}
+/** 出力する問題を、選んだ並べ方で並べる。sec は見出し（PDFで使う） */
+function outItems(rowSel){
+  var list = [], grp = printGrp();
+  BIDS.forEach(function(b){ for (var i = 0; i < BN[b]; i++) { var cat = outCat(b, i); if (rowSel[cat]) list.push({ b: b, i: i, cat: cat }); } });
+  var SECN = { wrong: '間違えた問題', blank: '空欄の問題', right: '正解した問題', none: '採点対象外の問題' };
+  if (OUTORD === 'ox') {
+    var ord = ['wrong', 'blank', 'right', 'none'];
+    list.sort(function(x, y){ return ord.indexOf(x.cat) - ord.indexOf(y.cat); });
+    list.forEach(function(x){ x.sec = SECN[x.cat]; });
+  } else if (OUTORD === 'cat') {
+    list.sort(function(x, y){ return (isHissu(y.b) ? 1 : 0) - (isHissu(x.b) ? 1 : 0); });
+    list.forEach(function(x){ x.sec = isHissu(x.b) ? '必修（B・E）' : '一般・臨床（A・C・D・F）'; });
+  } else if (OUTORD === 'rate' && grp) {
+    var rt = function(x){ var c = R.stats[grp][x.b][x.i]; return c && c[0] ? c[6] / c[0] : 2; };
+    list.sort(function(x, y){ return rt(x) - rt(y); });
+  }
+  return list;
+}
+function updOutSum(){
+  var el = $('outsum'); if (!el || !R) return;
+  var sel = outSel(), n = outItems(sel.row).length;
+  el.innerHTML = n ? '<b>' + n + '問</b>を' + (OUTFMT === 'pdf' ? 'PDFにします' : 'CSVで保存します') : '含める問題を1つ以上選んでください';
+}
+document.addEventListener('change', function(e){ if (e.target.closest && e.target.closest('#outbox')) { OUTSEL = readOutSel(); updOutSum(); } });
 function csvQuote(v){ v = String(v == null ? '' : v); return '"' + v.replace(/"/g, '""') + '"'; }
 function keyText(inf){
   if (inf.mode) return inf.mode;
   return inf.ans || '';
 }
 function buildCsv(rowSel, colSel, qtAll){
-  var head = ['問題番号'];
-  if (colSel.text) head.push('問題文');
-  if (colSel.choices) head = head.concat(['a', 'b', 'c', 'd', 'e']);
+  var grp = colSel.rate ? printGrp() : null;
+  var head = ['問題番号', '問題文', 'a', 'b', 'c', 'd', 'e'];
   if (colSel.mine) head.push('自分の回答');
   if (colSel.key) head.push('正答');
   if (colSel.ox) head.push('○×');
-  var lines = [head.map(csvQuote).join(',')], n = 0;
-  BIDS.forEach(function(b){
-    var mine = parseBlockStr(R.answers[b], BN[b]), info = R.info[b] || [], qts = qtAll[b] || [];
-    for (var i = 0; i < BN[b]; i++) {
-      var ok = R.correct[b][i], my = mine[i] || '', cat = ok === null ? 'none' : !my ? 'blank' : ok ? 'right' : 'wrong';
-      if (!rowSel[cat]) continue;
-      var inf = info[i] || {}, qt = qts[i] || null, row = [b + (i + 1)];
-      if (colSel.text) row.push(qt && qt.s ? qt.s : '');
-      if (colSel.choices) for (var j = 0; j < 5; j++) row.push(qt && qt.c ? (qt.c[j] || '') : '');
-      if (colSel.mine) row.push(my.split('').join(','));
-      if (colSel.key) row.push(keyText(inf));
-      if (colSel.ox) row.push(cat === 'none' ? '採点対象外' : cat === 'right' ? '○' : cat === 'blank' ? '×（空欄）' : '×');
-      lines.push(row.map(csvQuote).join(',')); n++;
-    }
+  if (grp) head = head.concat(['正答率', '選択率a', '選択率b', '選択率c', '選択率d', '選択率e']);
+  if (colSel.exp) head.push('解説');
+  var lines = [head.map(csvQuote).join(',')], items = outItems(rowSel);
+  items.forEach(function(x){
+    var b = x.b, i = x.i, cat = x.cat, my = parseBlockStr(R.answers[b], BN[b])[i] || '';
+    var inf = (R.info[b] || [])[i] || {}, qt = (qtAll[b] || [])[i] || null, row = [b + (i + 1), qt && qt.s ? qt.s : ''];
+    for (var j = 0; j < 5; j++) row.push(qt && qt.c ? (qt.c[j] || '') : '');
+    if (colSel.mine) row.push(my.split('').join(','));
+    if (colSel.key) row.push(keyText(inf));
+    if (colSel.ox) row.push(cat === 'none' ? '採点対象外' : cat === 'right' ? '○' : cat === 'blank' ? '×（空欄）' : '×');
+    if (grp) { var c = R.stats[grp][b][i] || [0]; row.push(c[0] ? pct(c[6], c[0]) + '%' : ''); for (var k = 0; k < 5; k++) row.push(c[0] ? pct(c[k + 1], c[0]) + '%' : ''); }
+    if (colSel.exp) row.push(qt && qt.e ? qt.e : '');
+    lines.push(row.map(csvQuote).join(','));
   });
-  return { text: '﻿' + lines.join('\r\n') + '\r\n', n: n };
+  return { text: '﻿' + lines.join('\r\n') + '\r\n', n: items.length };
 }
 function loadAllQText(done){
   var need = BIDS.filter(function(b){ return !Array.isArray(QT[b]) && (R.info[b] || []).some(function(x){ return x && x.h; }); });
@@ -1520,49 +1609,50 @@ function rerenderOut(){
   var box = $('outbox'); if (!box) return;
   var tmp = document.createElement('div'); tmp.innerHTML = csvPanelHtml(); box.parentNode.replaceChild(tmp.firstChild, box);
   Array.prototype.forEach.call(document.querySelectorAll('[data-csv]'), function(c){ var k = c.getAttribute('data-csv'); if (OUTSEL && k in OUTSEL) c.checked = OUTSEL[k]; });
+  updOutSum();
 }
 document.addEventListener('click', function(e){
-  var f = e.target.closest && e.target.closest('[data-fmt],[data-lay]'); if (!f || !f.closest('#outbox')) return;
-  if (f.hasAttribute('data-fmt')) OUTFMT = f.getAttribute('data-fmt'); else PDFLAY = f.getAttribute('data-lay');
+  var f = e.target.closest && e.target.closest('[data-fmt],[data-ord]'); if (!f || !f.closest('#outbox')) return;
+  if (f.hasAttribute('data-fmt')) OUTFMT = f.getAttribute('data-fmt'); else OUTORD = f.getAttribute('data-ord');
   rerenderOut();
 });
 // ---------- PDF（印刷用の画面を作って、ブラウザの「PDFとして保存」を使う） ----------
 function printGrp(){ return isOpen(R.grade) ? R.grade : isOpen('all') ? 'all' : null; }
-function buildPrint(rowSel, lay){
-  var grp = lay === 'full' ? printGrp() : null, n = 0;
-  var h = '<h1>統一試験 自己採点 ' + (lay === 'full' ? '（解説・選択率つき）' : '') + '</h1>';
-  h += '<p class="pmeta">' + R.grade + '年　総合 ' + R.score.total + ' / ' + R.max.total + '（' + pct(R.score.total, R.max.total) + '%）' +
-    (grp ? '　選択率は' + grpName(grp) + 'の集計' : (lay === 'full' ? '　選択率は統計の公開後に入ります' : '')) + '</p>';
-  BIDS.forEach(function(b){
-    var mine = parseBlockStr(R.answers[b], BN[b]), info = R.info[b] || [], qts = Array.isArray(QT[b]) ? QT[b] : [];
-    for (var i = 0; i < BN[b]; i++) {
-      var ok = R.correct[b][i], my = mine[i] || '', cat = ok === null ? 'none' : !my ? 'blank' : ok ? 'right' : 'wrong';
-      if (!rowSel[cat]) continue;
-      var inf = info[i] || {}, qt = qts[i] || null, key = (inf.ans || '').replace(/[^a-e]/g, '');
-      var c = grp && R.stats[grp] ? R.stats[grp][b][i] : null;
-      h += '<div class="pq"><div class="pqh"><b>' + b + (i + 1) + '</b>' + (ok === true ? '<span class="o">○</span>' : ok === false ? '<span class="x">×</span>' : '') +
-        '<span class="pth">' + esc(inf.k || '') + '</span>' +
-        (c && c[0] && key && !inf.mode ? '<span class="pth" style="margin-left:auto">正答率 ' + pct(c[6], c[0]) + '%</span>' : '') + '</div>';
-      if (qt && qt.s) h += '<div class="ptxt">' + esc(qt.s.replace(/[ \t\u3000]*(［写真あり］|\[写真あり\])[ \t\u3000]*/g, '（写真あり）')) + '</div>';
-      ['a','b','c','d','e'].forEach(function(ch, j){
-        var ct = qt && qt.c ? (qt.c[j] || '') : '';
-        if (!ct && !c) return;
-        var isK = key.indexOf(ch) >= 0, isM = my.indexOf(ch) >= 0;
-        h += '<div class="pch' + (isK ? ' ok' : '') + (isM ? ' me' : '') + '"><span class="plt">' + ch + '</span><span>' + esc(ct) + (isK ? '　◎正答' : '') + (isM ? '　●あなた' : '') + '</span>' +
-          (c && c[0] ? '<span class="pp">' + pct(c[j + 1], c[0]) + '%</span>' : '') + '</div>';
-      });
-      h += '<div class="pans">正答：' + esc(keyText(inf) || '—') + '　あなた：' + (my ? my.split('').join(',') : '未回答') + '</div>';
-      if (lay === 'full' && qt && qt.e) h += '<div class="pexp">' + esc(qt.e) + '</div>';
-      h += '</div>'; n++;
-    }
+function buildPrint(rowSel, colSel){
+  var grp = colSel.rate ? printGrp() : null, items = outItems(rowSel), sec = null;
+  var h = '<h1>統一試験 自己採点</h1>';
+  h += '<p class="pmeta">' + R.grade + '年　総合 ' + R.score.total + ' / ' + R.max.total + '（' + pct(R.score.total, R.max.total) + '%）　' + items.length + '問' +
+    (grp ? '　選択率は' + grpName(grp) + 'の集計' : '') + '</p>';
+  items.forEach(function(x){
+    var b = x.b, i = x.i, my = parseBlockStr(R.answers[b], BN[b])[i] || '', ok = R.correct[b][i];
+    if (x.sec && x.sec !== sec) { sec = x.sec; h += '<h2 class="psec">' + esc(sec) + '</h2>'; }
+    var inf = (R.info[b] || [])[i] || {}, qts = Array.isArray(QT[b]) ? QT[b] : [], qt = qts[i] || null, key = (inf.ans || '').replace(/[^a-e]/g, '');
+    var c = grp && R.stats[grp] ? R.stats[grp][b][i] : null;
+    h += '<div class="pq"><div class="pqh"><b>' + b + (i + 1) + '</b>' + (colSel.ox ? (ok === true ? '<span class="o">○</span>' : ok === false ? '<span class="x">×</span>' : '') : '') +
+      '<span class="pth">' + esc(inf.k || '') + '</span>' +
+      (c && c[0] && key && !inf.mode ? '<span class="pth" style="margin-left:auto">正答率 ' + pct(c[6], c[0]) + '%</span>' : '') + '</div>';
+    if (qt && qt.s) h += '<div class="ptxt">' + esc(qt.s.replace(/[ \t　]*(［写真あり］|\[写真あり\])[ \t　]*/g, '（写真あり）')) + '</div>';
+    ['a','b','c','d','e'].forEach(function(ch, j){
+      var ct = qt && qt.c ? (qt.c[j] || '') : '';
+      if (!ct && !c) return;
+      var isK = colSel.key && key.indexOf(ch) >= 0, isM = colSel.mine && my.indexOf(ch) >= 0;
+      h += '<div class="pch' + (isK ? ' ok' : '') + (isM ? ' me' : '') + '"><span class="plt">' + ch + '</span><span>' + esc(ct) + (isK ? '　◎正答' : '') + (isM ? '　●あなた' : '') + '</span>' +
+        (c && c[0] ? '<span class="pp">' + pct(c[j + 1], c[0]) + '%</span>' : '') + '</div>';
+    });
+    var ans = [];
+    if (colSel.key) ans.push('正答：' + esc(keyText(inf) || '—'));
+    if (colSel.mine) ans.push('あなた：' + (my ? my.split('').join(',') : '未回答'));
+    if (ans.length) h += '<div class="pans">' + ans.join('　') + '</div>';
+    if (colSel.exp && qt && qt.e) h += '<div class="pexp">' + esc(qt.e) + '</div>';
+    h += '</div>';
   });
-  return { html: h, n: n };
+  return { html: h, n: items.length };
 }
-function savePdf(rowSel){
+function savePdf(rowSel, colSel){
   loading(true);
   loadAllQText(function(){
     loading(false);
-    var out = buildPrint(rowSel, PDFLAY);
+    var out = buildPrint(rowSel, colSel);
     if (!out.n) { toast('当てはまる問題がありません'); return; }
     if (isLineApp()) toast('LINEの中では保存できないことがあります。Safari／Chromeで開いてお試しください');
     $('printarea').innerHTML = out.html;
@@ -1573,10 +1663,9 @@ function savePdf(rowSel){
   });
 }
 function saveCsv(){
-  var rowSel = {}, colSel = {};
-  Array.prototype.forEach.call(document.querySelectorAll('[data-csv]'), function(c){ var p = c.getAttribute('data-csv').split(':'); (p[0] === 'row' ? rowSel : colSel)[p[1]] = c.checked; });
+  var sel = outSel(), rowSel = sel.row, colSel = sel.col;
   if (!Object.keys(rowSel).some(function(k){ return rowSel[k]; })) { toast('含める問題を1つ以上選んでください'); return; }
-  if (OUTFMT === 'pdf') { savePdf(rowSel); return; }
+  if (OUTFMT === 'pdf') { savePdf(rowSel, colSel); return; }
   var go = function(){
     loading(false);
     var out = buildCsv(rowSel, colSel, (function(){ var o = {}; BIDS.forEach(function(b){ o[b] = Array.isArray(QT[b]) ? QT[b] : []; }); return o; })());
@@ -1590,7 +1679,7 @@ function saveCsv(){
       toast(out.n + '問をCSVで保存しました');
     } catch(e){ toast('保存できませんでした。新しいURL（github.io）で開いてお試しください'); }
   };
-  if (colSel.text || colSel.choices) { loading(true); loadAllQText(go); } else go();
+  loading(true); loadAllQText(go);
 }
 document.addEventListener('click', function(e){ if (e.target && e.target.id === 'btn-csv') saveCsv(); });
 // ---------- 結果カード（画像）を作って共有する ----------
@@ -1743,8 +1832,11 @@ function renderScore(){
   h += '</div><div class="sc-r"><p class="h3">成績分布</p><div id="d-body"></div>';
   var d = new Date(R.statsAt);
   if (isOpen('all') || isOpen(g)) h += '<p class="mut xs">平均・分布は「入力を終了した人」のデータです。定期的に更新されます（最終集計 ' + (d.getMonth()+1) + '/' + d.getDate() + ' ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2) + '）。</p>';
-  h += '</div></div>' + csvPanelHtml();
+  h += '</div></div>' + csvPanelHtml() +
+    '<div class="devcard"><div><b>ほかの端末でも見る</b><span>PC・iPadなどで開くためのQRコードとリンク</span></div><button class="btn sec" data-dev="1">QR・リンクを表示</button></div>';
   $('res-score').innerHTML = h;
+  Array.prototype.forEach.call(document.querySelectorAll('#outbox [data-csv]'), function(c){ var k = c.getAttribute('data-csv'); if (OUTSEL && k in OUTSEL) c.checked = OUTSEL[k]; });
+  updOutSum();
   renderDist();
 }
 // 分布：横軸は「いちばん低い点」付近から満点まで（0からにしない）
@@ -2140,7 +2232,7 @@ var RKINDS = [
 var RK_N = 20, RK_MIN = 5;
 function rkPct(x){ return Math.round(x * 100) + '%'; }
 function rkItems(){
-  var out = [], blks = RK.blk === 'all' ? BIDS : [RK.blk];
+  var out = [], blks = RK.blk === 'all' ? BIDS : RK.blk === 'hissu' ? BIDS.filter(isHissu) : RK.blk === 'gr' ? BIDS.filter(function(b){ return !isHissu(b); }) : [RK.blk];
   blks.forEach(function(b){
     var info = R.info[b] || [];
     for (var i = 0; i < BN[b]; i++) {
@@ -2169,7 +2261,7 @@ function rkItems(){
 }
 function renderRank(){
   $('rk-kind').innerHTML = RKINDS.map(function(k){ return '<button data-rk="' + k[0] + '" class="' + (RK.kind === k[0] ? 'on' : '') + '">' + k[1] + '</button>'; }).join('');
-  $('rk-blk').innerHTML = [['all','全ブロック']].concat(BIDS.map(function(b){ return [b, b]; })).map(function(x){ return '<button class="fchip' + (RK.blk === x[0] ? ' on' : '') + '" data-rb="' + x[0] + '">' + x[1] + '</button>'; }).join('');
+  $('rk-blk').innerHTML = [['all','すべて'],['hissu','必修'],['gr','一般・臨床']].concat(BIDS.map(function(b){ return [b, b]; })).map(function(x){ return '<button class="fchip' + (RK.blk === x[0] ? ' on' : '') + '" data-rb="' + x[0] + '">' + x[1] + '</button>'; }).join('');
   $('rk-grp').innerHTML = GRPS.map(function(g){ var op = isOpen(g[0]); return '<button class="fchip' + (RK.grp === g[0] ? ' on' : '') + (op ? '' : ' lock') + '" data-rg="' + g[0] + '">' + g[1] + (op ? '' : '（準備中）') + '</button>'; }).join('');
   if (!isOpen(RK.grp)) { $('rk-desc').innerHTML = ''; $('rk-list').innerHTML = '<div class="statnote">' + esc(statNote(RK.grp)) + '</div>'; return; }
   var kd = RKINDS.filter(function(k){ return k[0] === RK.kind; })[0];
