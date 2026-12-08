@@ -796,6 +796,16 @@ button:active:not(:disabled),.btn:active{transform:scale(.965)}
 /* 待ち時間：段階表示・シマー */
 #loading{background:rgba(255,255,255,.82);backdrop-filter:blur(2px)}
 #loading .spin{border-color:#ebebe9;border-top-color:var(--brand)}
+#loading .lwrap{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:320px;padding:0 20px}
+#loading .lmsg{margin:0;min-height:1.6em;font-size:14px;line-height:1.6;text-align:center;color:#2a2a2a;opacity:0}
+#loading .lmsg.on{animation:fxUp .4s var(--ez) both}
+.updbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:8px 8px 8px 14px;border-radius:9999px;background:#fafaf8;border:1px solid #ebebe9;font-size:13px;color:#737368}
+.updbar b{color:#2a2a2a;font-weight:600}
+.updbar .rel{margin-left:6px}
+.updbar button{position:relative;border:1px solid #d0d0cc;background:#fff;color:#2a2a2a;border-radius:9999px;padding:6px 14px;font-size:13px;font-weight:600;font-family:inherit;min-height:32px;cursor:pointer}
+.updbar button.busy{color:transparent;pointer-events:none}
+.updbar button.busy::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #d0d0cc;border-top-color:var(--brand);animation:fxSpin .7s linear infinite}
+.updbar.fresh{animation:fxGlow 1.2s ease-out 1}
 .lsteps{background:#fff;border-radius:20px;padding:22px 24px;min-width:260px;box-shadow:0 8px 20px rgba(10,10,10,.08);animation:fxZoom .3s var(--ez) both}
 .lsteps p{margin:0 0 12px;font-size:15px;font-weight:600;text-align:center}
 .lst{display:flex;align-items:center;gap:10px;font-size:14px;color:#b0b0a8;padding:5px 0;transition:color .3s}
@@ -1036,6 +1046,7 @@ button.kpi.cta .go{animation:fxNudge 2.4s ease-in-out infinite}
 <section id="scr-result" class="scr" hidden style="padding-top:16px">
   <div class="dlbar" id="dlbar" hidden></div>
   <div class="appbar"><div class="ab-l">統一試験 自己採点<span id="ab-who"></span></div><div class="seg"><button id="seg-score" class="on">成績</button><button id="seg-stats">問題別</button><button id="seg-rank">問題ランキング</button></div><div class="ab-r"><button class="abbtn2" data-dev="1">ほかの端末で開く</button><button class="abbtn" id="ab-share">結果カードを共有</button></div></div>
+  <div class="updbar" id="updbar" hidden></div>
   <div id="res-score"></div>
   <div id="res-stats" hidden>
    <div class="fside">
@@ -1102,7 +1113,7 @@ button.kpi.cta .go{animation:fxNudge 2.4s ease-in-out infinite}
   </div>
 </div>
 
-<div id="loading" hidden><div class="spin" id="lspin"></div><div class="lsteps" id="lsteps" hidden></div></div>
+<div id="loading" hidden><div class="lwrap"><div class="spin" id="lspin"></div><div class="lsteps" id="lsteps" hidden></div><p class="lmsg" id="lmsg" aria-live="polite"></p></div></div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -1218,7 +1229,17 @@ function show(id){
 }
 var toastT;
 function toast(msg){ var t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('on'); }, 2600); }
-function loading(on){ $('loading').hidden = !on; if (!on) { clearInterval(LST_T); $('lsteps').hidden = true; $('lspin').hidden = false; } }
+// 待ち時間が長くなったら、ひとこと添える（固まって見えないように）
+var LMSG_T = [];
+function waitMsgs(on){
+  LMSG_T.forEach(clearTimeout); LMSG_T = []; var el = $('lmsg'); el.textContent = ''; el.classList.remove('on');
+  if (!on) return;
+  var say = function(t){ el.textContent = t; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); };
+  LMSG_T.push(setTimeout(function(){ say('少し混み合っています。このままお待ちください'); }, 4000));
+  LMSG_T.push(setTimeout(function(){ say('時間がかかっています。入力した内容は保存されているので、画面を閉じずにお待ちください'); }, 12000));
+  LMSG_T.push(setTimeout(function(){ say('まだつながっています。電波の弱い場所なら、場所を変えると早くなることがあります'); }, 25000));
+}
+function loading(on){ $('loading').hidden = !on; waitMsgs(on); if (!on) { clearInterval(LST_T); $('lsteps').hidden = true; $('lspin').hidden = false; } }
 
 // ---------- 動き（アニメーション）の部品 ----------
 function fxReplay(el, cls, ms){
@@ -1246,10 +1267,10 @@ document.addEventListener('pointerdown', function(e){
   t.appendChild(sp); setTimeout(function(){ if (sp.parentNode) sp.parentNode.removeChild(sp); }, 650);
 }, { passive: true });
 // 結果を開くときの段階表示
-var LST_T = null;
+var LST_T = null, LST_TITLE = '';
 function loadSteps(list){
-  var box = $('lsteps'); $('lspin').hidden = true; box.hidden = false; $('loading').hidden = false;
-  box.innerHTML = '<p>結果を準備しています</p>' + list.map(function(t, k){ return '<div class="lst' + (k ? '' : ' now') + '"><i></i>' + t + '</div>'; }).join('');
+  var box = $('lsteps'); $('lspin').hidden = true; box.hidden = false; $('loading').hidden = false; waitMsgs(true);
+  box.innerHTML = '<p>' + (LST_TITLE || '結果を準備しています') + '</p>' + list.map(function(t, k){ return '<div class="lst' + (k ? '' : ' now') + '"><i></i>' + t + '</div>'; }).join('');
   var k = 0, els = box.querySelectorAll('.lst');
   clearInterval(LST_T);
   LST_T = setInterval(function(){ if (k < els.length - 1) { els[k].className = 'lst done'; k++; els[k].className = 'lst now'; } }, 520);
@@ -1258,14 +1279,25 @@ function loadStepsDone(cb){
   clearInterval(LST_T);
   var els = $('lsteps').querySelectorAll('.lst');
   Array.prototype.forEach.call(els, function(e, k){ setTimeout(function(){ e.className = 'lst done'; }, k * 50); });
-  setTimeout(function(){ $('loading').hidden = true; $('lsteps').hidden = true; $('lspin').hidden = false; cb && cb(); }, els.length * 50 + 120);
+  waitMsgs(false);
+  setTimeout(function(){ $('loading').hidden = true; $('lsteps').hidden = true; $('lspin').hidden = false; LST_TITLE = ''; cb && cb(); }, els.length * 50 + 120);
 }
 function fxSeg(sel, idx, n){ var el = typeof sel === 'string' ? document.querySelector(sel) : sel; if (!el) return; el.style.setProperty('--n', n); el.style.setProperty('--i', idx); }
 var JUST = '';
 function fxToggle(k){ OPEN[k] = !OPEN[k]; JUST = OPEN[k] ? k : ''; setTimeout(function(){ JUST = ''; }, 0); }
-function errMsg(e){ var m = (e && e.message) ? e.message : String(e || ''); m = m.replace(/^Exception:\s*/, '').replace(/^Error:\s*/, ''); return m || '通信に失敗しました'; }
-function call(fn, args, ok, ng){
-  var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){ (ng || function(e){ toast(errMsg(e)); })(e); });
+function errMsg(e){
+  var m = (e && e.message) ? e.message : String(e || ''); m = m.replace(/^Exception:\s*/, '').replace(/^Error:\s*/, '');
+  if (/too many|simultaneous|lock|timed? ?out|タイムアウト|サーバー エラー|サーバーエラー|service|internal/i.test(m)) return 'いま混み合っています。少し待ってから、もう一度お試しください（入力した内容はこの端末に残っています）';
+  return m || '通信できませんでした。電波のよい場所でもう一度お試しください';
+}
+// 一時的なつまずき（混雑・電波）なら、1回だけ自動でやり直す。二重に作られると困るもの（コードの発行・検討依頼）はやり直さない
+var NO_RETRY = { apiStart: 1, apiRequest: 1 };
+function retryable(fn, e){ var m = (e && e.message) ? e.message : String(e || ''); return !NO_RETRY[fn] && /通信できませんでした|too many|simultaneous|lock|timed? ?out|タイムアウト|サーバー ?エラー|service|internal|failed to fetch|network/i.test(m); }
+function call(fn, args, ok, ng, tried){
+  var r = google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){
+    if (!tried && retryable(fn, e)) { setTimeout(function(){ call(fn, args, ok, ng, true); }, 1500); return; }
+    (ng || function(e){ toast(errMsg(e)); })(e);
+  });
   r[fn].apply(r, args || []);
 }
 function buzz(){ try { if (navigator.vibrate) navigator.vibrate(8); } catch(e){} }
@@ -1734,14 +1766,16 @@ function endDrag(){
 $('knob').addEventListener('pointerup', endDrag);
 $('knob').addEventListener('pointercancel', endDrag);
 function finalize(){
-  loading(true);
+  LST_TITLE = '入力を終了しています';
+  loadSteps(['解答を送っています', '採点しています', 'みんなの集計に入れています']);
   var payload = {}; BIDS.forEach(function(id){ payload[id] = S.answers[id].join(','); });
   call('apiFinalize', [S.code, S.row, payload, S.grade, INV], function(st){
-    loading(false);
-    applyServer(st);
-    S.linkSaved = true; saveLocal();
-    if (S.published) { if (S.res) { var r0 = S.res; S.res = null; gotResult(r0); } else loadResult(); } else showSave('done');
-  }, function(e){ loading(false); resetKnob(); var m = errMsg(e); if (isClosedErr(m)) showClosed(S.published); else toast(m); });
+    loadStepsDone(function(){
+      applyServer(st);
+      S.linkSaved = true; saveLocal();
+      if (S.published) { if (S.res) { var r0 = S.res; S.res = null; gotResult(r0); } else loadResult(); } else showSave('done');
+    });
+  }, function(e){ loadStepsDone(function(){ resetKnob(); var m = errMsg(e); if (isClosedErr(m)) showClosed(S.published); else toast(m); }); });
 }
 
 // ---------- 成績・統計 ----------
@@ -1756,10 +1790,34 @@ function gotResult(r){
     fSel = ''; RK.sel = ''; $('ab-who').textContent = R.grade + '年　コード ' + fmtCode(S.code);
     SEG_NOW = ''; DM_PREV = ''; FX_SIG = ''; FX_RSIG = '';
     prefetchQText();
-    renderScore(); renderStats(); show('scr-result'); setSeg('score');
+    renderScore(); renderStats(); show('scr-result'); setSeg('score'); renderUpd();
     resCachePut(S.code, r);
   }
 }
+// ---------- 最終更新（みんなの集計がいつの時点か）と「最新にする」 ----------
+var UPD_T = null;
+function relTime(ms){ var s = Math.max(0, (Date.now() + SKEW - ms) / 1000); return s < 60 ? 'たった今' : s < 3600 ? Math.floor(s / 60) + '分前' : s < 86400 ? Math.floor(s / 3600) + '時間前' : Math.floor(s / 86400) + '日前'; }
+function renderUpd(flash){
+  var el = $('updbar');
+  if (!R || !R.statsAt || !(isOpen('all') || isOpen(R.grade))) { el.hidden = true; return; }
+  var d = new Date(R.statsAt), n = R.statN ? (isOpen(R.grade) ? R.statN[R.grade] : R.statN.all) : null;
+  el.hidden = false;
+  el.innerHTML = '<span>最終更新 <b>' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2) + '</b><span class="rel">（' + relTime(R.statsAt) + '）</span>' +
+    (n ? '　' + (isOpen(R.grade) ? R.grade + '年 ' : '') + n + '人' : '') + '</span><button id="upd-btn">最新にする</button>';
+  if (flash) fxReplay(el, 'fresh', 1300);
+  clearInterval(UPD_T); UPD_T = setInterval(function(){ var r = el.querySelector('.rel'); if (r && R) r.textContent = '（' + relTime(R.statsAt) + '）'; }, 30000);
+}
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('#upd-btn'); if (!b) return;
+  b.classList.add('busy'); var before = R ? R.statsAt : 0;
+  call('apiResult', [S.code, S.row], function(r){
+    b.classList.remove('busy');
+    if (!r) return;
+    var changed = r.statsAt !== before; updateResult(r); renderUpd(changed);
+    toast(changed ? '最新の集計にしました' : 'いまが最新です');
+  }, function(err){ b.classList.remove('busy'); toast(errMsg(err)); });
+});
+
 // ---------- 速く開くための保存（この端末の中だけ） ----------
 function resCacheGet(code){ try { var c = JSON.parse(localStorage.getItem('tk_res') || 'null'); return c && c.code === code ? c.r : null; } catch(e){ return null; } }
 function resCachePut(code, r){ try { localStorage.setItem('tk_res', JSON.stringify({ code: code, r: r })); } catch(e){} }
@@ -1767,10 +1825,10 @@ function resCacheClear(){ try { localStorage.removeItem('tk_res'); localStorage.
 function resSig(r){ var o = {}; for (var k in r) if (k !== 'now') o[k] = r[k]; return JSON.stringify(o); }
 // 裏で取ってきた最新の結果に差し替える（絞り込みや開いている画面はそのまま）
 function updateResult(r){
-  if (!R || resSig(R) === resSig(r)) { if (R) { R.now = r.now; SKEW = r.now ? r.now - Date.now() : 0; renderDl(); } return; }
+  if (!R || resSig(R) === resSig(r)) { if (R) { R.now = r.now; SKEW = r.now ? r.now - Date.now() : 0; renderDl(); renderUpd(); } return; }
   R = r; SKEW = r.now ? r.now - Date.now() : 0; renderDl(); resCachePut(S.code, r);
   if (!isOpen(fGrp)) fGrp = firstOpen();
-  renderScore();
+  renderScore(); renderUpd(true);
   if (!$('res-stats').hidden) renderStats();
   if (!$('res-rank').hidden) renderRank();
 }
@@ -2203,8 +2261,7 @@ function renderScore(){
   if (!R.statPub) notes = [statNote('all')];
   if (notes.length) h += '<div class="statnote" style="margin-top:10px">' + notes.map(esc).join('<br>') + '</div>';
   h += '</div><div class="sc-r"><p class="h3">成績分布</p><div id="d-body"></div>';
-  var d = new Date(R.statsAt);
-  if (isOpen('all') || isOpen(g)) h += '<p class="mut xs">平均・分布は「入力を終了した人」のデータです。定期的に更新されます（最終集計 ' + (d.getMonth()+1) + '/' + d.getDate() + ' ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2) + '）。</p>';
+  if (isOpen('all') || isOpen(g)) h += '<p class="mut xs">平均・分布は「入力を終了した人」のデータです。だれかが入力を終えるたびに、すぐ反映されます。</p>';
   h += '</div></div>' + csvPanelHtml() +
     '<div class="devcard"><div><b>ほかの端末でも見る</b><span>PC・iPadなどで開くためのQRコードとリンク</span></div><button class="btn sec" data-dev="1">QR・リンクを表示</button></div>';
   $('res-score').innerHTML = h;
