@@ -531,6 +531,11 @@ button.reqcnt{cursor:pointer}
 .expall{display:flex;gap:8px;margin:0 0 10px}
 .expall button{border:1px solid #d0d0cc;background:#fff;color:var(--pri);border-radius:999px;font-weight:600;font-size:12px;padding:4px 12px}
 .exp .exk{display:inline-block;margin-top:4px;color:#5b4300}
+.exch{margin-top:10px;display:flex;flex-direction:column;gap:6px;white-space:normal}
+.ecr{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start;font-size:13.5px;line-height:1.6}
+.ecr b{width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid #e2cf8f;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.ecr.ok b{background:#22a352;border-color:#22a352;color:#fff}
+.qdetail .ecr{font-size:14.5px}
 .exp .aino{margin-top:10px;padding-top:8px;border-top:1px dashed #e2cf8f;font-size:13px;color:#5b2a86}
 .exp .aino b{display:block;font-size:12px;margin-bottom:2px}
 .fmtsel{display:flex;gap:6px;margin:0 0 8px}
@@ -541,8 +546,65 @@ button.reqcnt{cursor:pointer}
   body.printing>*:not(#printarea){display:none!important}
   body.printing #printarea{display:block}
   @page{size:A4;margin:12mm}
+  html,body.printing{background:#fff!important}
 }
-#printarea{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;color:#111;font-size:10.5pt;line-height:1.55}
+#printarea{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;color:#2a2a2a;font-size:10.5pt;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#printarea a{color:inherit;text-decoration:none}
+/* 表紙（成績のまとめ） */
+#printarea .pcover{break-after:page;page-break-after:always}
+#printarea .pcover .pck{font-size:9pt;color:#737368;margin:0}
+#printarea .pcover h1{font-size:20pt;margin:0 0 5mm;letter-spacing:-0.02em}
+#printarea .pkpis{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:3mm;margin-bottom:5mm}
+#printarea .pkpi{border:0.3mm solid #d0d0cc;border-radius:3mm;padding:3mm 4mm}
+#printarea .pkpi.main{background:#1f1f1f;border-color:#1f1f1f;color:#fff}
+#printarea .pkpi .l{font-size:8.5pt;color:#737368}
+#printarea .pkpi.main .l,#printarea .pkpi.main .s{color:#d0d0cc}
+#printarea .pkpi .v{font-size:20pt;font-weight:600;line-height:1.2}
+#printarea .pkpi.main .v{font-size:28pt}
+#printarea .pkpi .v small{font-size:9pt;font-weight:400}
+#printarea .pkpi .s{font-size:8.5pt;color:#737368}
+#printarea .pblk{width:100%;border-collapse:collapse;font-size:9pt;margin-bottom:5mm}
+#printarea .pblk td,#printarea .pblk th{padding:1.2mm 2mm;border-bottom:0.3mm solid #ebebe9;text-align:left;font-weight:400}
+#printarea .pblk th{color:#737368;font-size:8.5pt;border-bottom:0.4mm solid #2a2a2a}
+#printarea .pbar{position:relative;height:2.2mm;background:#f2f2f0;border-radius:1.1mm}
+#printarea .pbar i{position:absolute;left:0;top:0;bottom:0;background:#0066ff;border-radius:1.1mm}
+#printarea .pbar u{position:absolute;top:-0.8mm;bottom:-0.8mm;width:0.5mm;background:#2a2a2a}
+#printarea .pcover h2{font-size:13pt;margin:0 0 1mm}
+#printarea .pcover .pnote{font-size:8.5pt;color:#737368;margin:0 0 2mm}
+#printarea .plist{width:100%;border-collapse:collapse;font-size:9pt}
+#printarea .plist td,#printarea .plist th{padding:1mm 2mm;border-bottom:0.3mm solid #ebebe9;text-align:left;font-weight:400}
+#printarea .plist th{color:#737368;font-size:8.5pt;border-bottom:0.4mm solid #2a2a2a}
+#printarea .plist tr.hot td{font-weight:600}
+#printarea .plist .r{text-align:right}
+#printarea .plist .x{color:#df2020}
+#printarea .plist a{color:#0066ff;font-weight:600}
+/* 解説：選択肢ごとの一言 */
+#printarea .pce{display:block;font-size:8.5pt;font-weight:400;color:#4a4a46;line-height:1.45}
+#printarea .pexp .pexs{white-space:pre-wrap}
+#printarea .pexc{margin-top:1.5mm;display:grid;grid-template-columns:4mm 1fr;gap:0.6mm 1.5mm;font-size:8.8pt}
+#printarea .pexc b.ok{color:#1e7e34}
+/* レイアウトA：ノート（右にメモ欄） */
+#printarea .pl-note .pq{display:grid;grid-template-columns:minmax(0,1fr) 44mm;gap:4mm;border:0;border-bottom:0.3mm solid #d0d0cc;border-radius:0;padding:0 0 4mm;margin:0 0 4mm}
+#printarea .pl-note .pmemo{border:0.3mm solid #ebebe9;border-radius:2.5mm;background-color:#fafaf8;background-image:radial-gradient(#c8c8c2 0.35mm,transparent 0.45mm);background-size:4.2mm 4.2mm;font-size:8pt;color:#737368;padding:1.5mm 2.5mm;min-height:30mm}
+#printarea .pl-note .pch{display:grid;grid-template-columns:4mm minmax(0,1fr) 24mm;gap:2mm;align-items:start;padding:1mm 2mm;border-radius:1.5mm;margin:0.6mm 0}
+#printarea .pl-note .pch.ok{background:#e1f7b2;color:#2a2a2a}
+#printarea .pl-note .pch.me:not(.ok){outline:0.3mm solid #df2020;color:#2a2a2a}
+#printarea .pl-note .pch.me:not(.ok) .who{color:#df2020}
+#printarea .pl-note .pch .pp{display:flex;align-items:center;gap:1.5mm;font-size:8.5pt;color:#555;padding:0}
+#printarea .pl-note .pch .pp i{display:block;height:1.6mm;background:#a0a09a;border-radius:0.8mm}
+#printarea .pl-note .pch.ok .pp i{background:#2a2a2a}
+#printarea .pl-note .pch.me:not(.ok) .pp i{background:#df2020}
+/* レイアウトB：2段組（たくさん載せる） */
+#printarea .pl-two{column-count:2;column-gap:6mm;column-rule:0.3mm solid #ebebe9;font-size:9pt;line-height:1.5}
+#printarea .pl-two h2.psec{column-span:all}
+#printarea .pl-two .pq{display:inline-block;width:100%;border:0;border-bottom:0.3mm solid #ebebe9;border-radius:0;padding:0 0 2.5mm;margin:0 0 2.5mm}
+#printarea .pl-two .pmemo{display:none}
+#printarea .pl-two .pqh{font-size:9pt;margin-bottom:0.8mm}
+#printarea .pl-two .pqh b{font-size:10.5pt}
+#printarea .pl-two .pch{padding:0.1mm 0}
+#printarea .pl-two .pch .pp{font-size:8.5pt}
+#printarea .pl-two .pch.me .ct{text-decoration:underline}
+#printarea .pl-two .pexp{font-size:8.5pt;padding:1.5mm 2mm}
 #printarea h1{font-size:15pt;margin:0 0 2mm}
 #printarea .pmeta{font-size:9pt;color:#555;margin:0 0 5mm}
 #printarea .pq{border:0.3mm solid #bbb;border-radius:2mm;padding:3mm 4mm;margin:0 0 3.5mm;break-inside:avoid;page-break-inside:avoid}
@@ -1757,28 +1819,53 @@ function statNote(g){
 }
 function isHissu(b){ return b === 'B' || b === 'E'; }
 function expHtml(t){ return esc(t).replace(/【([^】\n]{1,24})】/g, '<b class="exk">【$1】</b>'); }
+// 解説の書き方：全体の解説（200字くらい）＋「a：〜」のような選択肢ごとの一言。昔の書き方（【】だけ）もそのまま出す
+function expParse(t){
+  var sum = [], ch = {}, n = 0;
+  String(t || '').split(/\r?\n/).forEach(function(line){
+    // 「a ○ 〜」「b ×：〜」「c：〜」「(d) 〜」のどれでも、選択肢ごとの一言として読む
+    var m = line.match(/^\s*[（(]?([a-eａ-ｅ])(?:\s*[）)])?\s*([○◯×✕]?)\s*([:：．.、]?)\s*(.+)$/);
+    var real = m && (m[2] || m[3] || /^\s*[（(]?[a-eａ-ｅ]\s*[）)]/.test(line));
+    if (real) { var k = m[1].replace(/[ａ-ｅ]/, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }); if (!ch[k]) n++; ch[k] = m[4].trim(); }
+    else if (!/^\s*【(選択肢|正答)】/.test(line)) sum.push(line);
+  });
+  return { sum: sum.join('\n').replace(/^[\s　]+|[\s　]+$/g, '').replace(/^【解説】\s*/, ''), ch: ch, n: n };
+}
+// 「大量輸液：〜」のように選択肢の文をくり返しているときは、その部分を省く
+function expStrip(x, ct){ ct = String(ct || '').trim(); return ct && x.indexOf(ct) === 0 ? x.slice(ct.length).replace(/^[\s　]*[:：、。]\s*/, '') || x : x; }
+function expBlockHtml(t, key){
+  var x = expParse(t);
+  if (x.n < 2) return expHtml(t);
+  var h = x.sum ? '<div class="exs">' + expHtml(x.sum) + '</div>' : '';
+  h += '<div class="exch">' + ['a','b','c','d','e'].filter(function(c){ return x.ch[c]; }).map(function(c){
+    return '<div class="ecr' + (key.indexOf(c) >= 0 ? ' ok' : '') + '"><b>' + c + '</b><span>' + esc(x.ch[c]) + '</span></div>';
+  }).join('') + '</div>';
+  return h;
+}
 // ---------- 自分の結果をCSVで保存（統計は含めない） ----------
 // ---------- 自分の結果を保存（PDF／CSV） ----------
 // 含める問題・含める内容はチェックボックス、並べ方は選ぶだけ。問題文と選択肢はいつも入る
 var CSV_ROWS = [['wrong','間違えた',1],['blank','空欄',1],['right','正解した',0],['none','採点対象外',0]];
-var CSV_COLS = [['key','正答',1],['mine','自分の回答',1],['ox','○×',1],['exp','解説',0],['rate','選択率・正答率',0]];
+var CSV_COLS = [['cover','表紙（成績のまとめ）',1],['key','正答',1],['mine','自分の回答',1],['ox','○×',1],['exp','解説',1],['rate','選択率・正答率',1]];
+var OUT_LAYS = [['note','ノート（右にメモ欄）'],['two','2段組（たくさん載せる）']];
 var OUT_ORDERS = [['no','問題番号順'],['ox','間違えた問題を先に'],['cat','必修 → 一般・臨床'],['rate','正答率の低い順']];
-var OUTFMT = 'pdf', OUTORD = 'no';
+var OUTFMT = 'pdf', OUTORD = 'no', OUTLAY = 'note';
 function outCat(b, i){ var ok = R.correct[b][i], my = parseBlockStr(R.answers[b], BN[b])[i] || ''; return ok === null ? 'none' : !my ? 'blank' : ok ? 'right' : 'wrong'; }
 function outCounts(){ var c = { wrong: 0, blank: 0, right: 0, none: 0 }; BIDS.forEach(function(b){ for (var i = 0; i < BN[b]; i++) c[outCat(b, i)]++; }); return c; }
 function csvPanelHtml(){
   var pdf = OUTFMT === 'pdf', cnt = outCounts(), canRate = !!printGrp();
   var ck = function(grp, x, extra){ return '<label class="csvck"><input type="checkbox" data-csv="' + grp + ':' + x[0] + '"' + (x[2] ? ' checked' : '') + '><span>' + x[1] + (extra || '') + '</span></label>'; };
   var rows = CSV_ROWS.filter(function(x){ return x[0] === 'wrong' || x[0] === 'right' || cnt[x[0]] > 0; });
-  var cols = CSV_COLS.filter(function(x){ return x[0] !== 'rate' || canRate; });
+  var cols = CSV_COLS.filter(function(x){ return (x[0] !== 'rate' || canRate) && (x[0] !== 'cover' || pdf); });
   var ords = OUT_ORDERS.filter(function(x){ return x[0] !== 'rate' || canRate; });
   if (OUTORD === 'rate' && !canRate) OUTORD = 'no';
   return '<div class="csvbox" id="outbox"><p class="h3" style="margin-top:0">自分の結果を保存</p>' +
     '<div class="fmtsel"><button data-fmt="pdf" class="' + (pdf ? 'on' : '') + '">PDF</button><button data-fmt="csv" class="' + (pdf ? '' : 'on') + '">CSV</button></div>' +
-    '<p class="mut xs" style="margin:0 0 6px">' + (pdf ? '印刷の画面が開きます。「PDFとして保存」（iPhoneは共有ボタン→「プリント」→ピンチで広げて保存）を選んでください。' : 'AIに渡して復習するときなどに使えます。') + '</p>' +
+    '<p class="mut xs" style="margin:0 0 6px">' + (pdf ? 'GoodNotes などに読み込んで使えます。印刷の画面が開いたら「PDFとして保存」（iPhone・iPadは「プリント」の画面をピンチで広げる → 共有 → GoodNotes）。' : 'AIに渡して復習するときなどに使えます。') + '</p>' +
     '<div class="ostep"><span class="on">1</span>含める問題</div><div class="csvgrid">' + rows.map(function(x){ return ck('row', x, '<em>' + cnt[x[0]] + '問</em>'); }).join('') + '</div>' +
     '<div class="ostep"><span class="on">2</span>含める内容<small>問題番号・問題文・選択肢はいつも入ります</small></div><div class="csvgrid">' + cols.map(function(x){ return ck('col', x); }).join('') + '</div>' +
     '<div class="ostep"><span class="on">3</span>並べ方</div><div class="oord">' + ords.map(function(x){ return '<button data-ord="' + x[0] + '" class="' + (OUTORD === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+    (pdf ? '<div class="ostep"><span class="on">4</span>レイアウト</div><div class="oord">' + OUT_LAYS.map(function(x){ return '<button data-lay="' + x[0] + '" class="' + (OUTLAY === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' : '') +
     '<p class="osum" id="outsum"></p>' +
     '<button class="btn dark" id="btn-csv" style="margin-top:4px">' + (pdf ? 'PDFを作る' : 'CSVを保存') + '</button>' +
     (/github\.io$/.test(location.hostname) ? '' : '<p class="mut xs" style="margin:6px 0 0">保存できないときは、新しいURL（med-jikosai.github.io/jishu）で開いてお試しください。</p>') + '</div>';
@@ -1856,41 +1943,74 @@ function rerenderOut(){
   updOutSum();
 }
 document.addEventListener('click', function(e){
-  var f = e.target.closest && e.target.closest('[data-fmt],[data-ord]'); if (!f || !f.closest('#outbox')) return;
-  if (f.hasAttribute('data-fmt')) OUTFMT = f.getAttribute('data-fmt'); else OUTORD = f.getAttribute('data-ord');
+  var f = e.target.closest && e.target.closest('[data-fmt],[data-ord],[data-lay]'); if (!f || !f.closest('#outbox')) return;
+  if (f.hasAttribute('data-fmt')) OUTFMT = f.getAttribute('data-fmt'); else if (f.hasAttribute('data-lay')) OUTLAY = f.getAttribute('data-lay'); else OUTORD = f.getAttribute('data-ord');
   rerenderOut();
 });
 // ---------- PDF（印刷用の画面を作って、ブラウザの「PDFとして保存」を使う） ----------
 function printGrp(){ return isOpen(R.grade) ? R.grade : isOpen('all') ? 'all' : null; }
+function rateNum(grp, b, i){ var st = grp && R.stats[grp], c = st && st[b][i], inf = (R.info[b] || [])[i] || {}; return c && c[0] && !inf.mode && (inf.ans || '').replace(/[^a-e]/g, '') ? c[6] / c[0] * 100 : null; }
+/** 表紙：点数・ブロック別・間違えた問題の一覧（番号をタップするとその問題へ） */
+function coverHtml(items){
+  var g = R.grade, M = R.means || {}, grp = printGrp(), inc = {};
+  items.forEach(function(x){ inc[x.b + x.i] = 1; });
+  var kp = function(m, lab, main){ var a = (M[m] || {})[g]; return '<div class="pkpi' + (main ? ' main' : '') + '"><div class="l">' + lab + '</div><div class="v">' + R.score[m] + '<small> / ' + R.max[m] + '</small></div><div class="s">' + pct(R.score[m], R.max[m]) + '%' + (a ? '　' + g + '年平均 ' + a[0].toFixed(1) : '') + '</div></div>'; };
+  var d = new Date();
+  var h = '<section class="pcover"><p class="pck">統一試験 自己採点　' + g + '年　' + (d.getMonth() + 1) + '月' + d.getDate() + '日 作成</p><h1>成績のまとめ</h1>';
+  h += '<div class="pkpis">' + kp('total', '総合', true) + kp('gr', '一般・臨床') + kp('hissu', '必修') + '</div>';
+  h += '<table class="pblk"><tr><th style="width:16mm">ブロック</th><th style="width:22mm">あなた</th><th>得点率（｜は' + g + '年平均）</th><th style="width:20mm">' + g + '年平均</th></tr>';
+  BIDS.forEach(function(b){
+    var r = R.max[b] ? R.score[b] / R.max[b] * 100 : 0, a = (M[b] || {})[g], ar = a && R.max[b] ? a[0] / R.max[b] * 100 : null;
+    h += '<tr><td><b>' + b + '</b></td><td>' + R.score[b] + ' / ' + R.max[b] + '</td><td><div class="pbar"><i style="width:' + r.toFixed(1) + '%"></i>' + (ar !== null ? '<u style="left:' + ar.toFixed(1) + '%"></u>' : '') + '</div></td><td>' + (a ? a[0].toFixed(1) : '—') + '</td></tr>';
+  });
+  h += '</table>';
+  var miss = [];
+  BIDS.forEach(function(b){ for (var i = 0; i < BN[b]; i++) { var c = outCat(b, i); if (c === 'wrong' || c === 'blank') miss.push({ b: b, i: i, r: rateNum(grp, b, i) }); } });
+  if (grp) miss.sort(function(x, y){ return (y.r === null ? -1 : y.r) - (x.r === null ? -1 : x.r); });
+  h += '<h2>間違えた問題　' + miss.length + '問</h2><p class="pnote">' + (grp ? '正答率の高い順（みんなが解けた問題ほど上）。正答率70%以上は太字。' : '問題番号順。') + '青い番号をタップすると、その問題のページへ移動します。</p>';
+  if (miss.length) {
+    h += '<table class="plist"><tr><th style="width:13mm">番号</th><th>診療科・テーマ</th><th style="width:16mm">あなた</th><th style="width:16mm">正答</th>' + (grp ? '<th class="r" style="width:16mm">正答率</th>' : '') + '</tr>';
+    miss.forEach(function(x){
+      var inf = (R.info[x.b] || [])[x.i] || {}, my = parseBlockStr(R.answers[x.b], BN[x.b])[x.i] || '', no = x.b + (x.i + 1);
+      var th = ((inf.g || []).join('・') + (inf.k ? '　' + inf.k : '')).replace(/^　/, '');
+      h += '<tr' + (x.r !== null && x.r >= 70 ? ' class="hot"' : '') + '><td>' + (inc[x.b + x.i] ? '<a href="#pq-' + no + '">' + no + '</a>' : no) + '</td><td>' + esc(th) + '</td><td class="x">' + (my ? my.split('').join(',') : '空欄') + '</td><td>' + esc(keyText(inf) || '—') + '</td>' + (grp ? '<td class="r">' + (x.r === null ? '—' : x.r.toFixed(0) + '%') + '</td>' : '') + '</tr>';
+    });
+    h += '</table>';
+  }
+  return h + '</section>';
+}
 function buildPrint(rowSel, colSel){
-  var grp = colSel.rate ? printGrp() : null, items = outItems(rowSel), sec = null;
-  var h = '<h1>統一試験 自己採点</h1>';
+  var grp = colSel.rate ? printGrp() : null, items = outItems(rowSel), sec = null, note = OUTLAY !== 'two';
+  var h = colSel.cover ? coverHtml(items) : '';
+  h += '<h1>統一試験 自己採点' + (colSel.cover ? '　問題' : '') + '</h1>';
   h += '<p class="pmeta">' + R.grade + '年　総合 ' + R.score.total + ' / ' + R.max.total + '（' + pct(R.score.total, R.max.total) + '%）　' + items.length + '問' +
-    (grp ? '　選択率は' + grpName(grp) + 'の集計' : '') + '</p>';
+    (grp ? '　選択率は' + grpName(grp) + 'の集計' : '') + (note ? '　右の欄に書き込めます' : '　◎正答　●あなた') + '</p><div class="pl-' + (note ? 'note' : 'two') + '">';
   items.forEach(function(x){
-    var b = x.b, i = x.i, my = parseBlockStr(R.answers[b], BN[b])[i] || '', ok = R.correct[b][i];
+    var b = x.b, i = x.i, my = parseBlockStr(R.answers[b], BN[b])[i] || '', ok = R.correct[b][i], no = b + (i + 1);
     if (x.sec && x.sec !== sec) { sec = x.sec; h += '<h2 class="psec">' + esc(sec) + '</h2>'; }
     var inf = (R.info[b] || [])[i] || {}, qts = Array.isArray(QT[b]) ? QT[b] : [], qt = qts[i] || null, key = (inf.ans || '').replace(/[^a-e]/g, '');
-    var c = grp && R.stats[grp] ? R.stats[grp][b][i] : null;
-    h += '<div class="pq"><div class="pqh"><b>' + b + (i + 1) + '</b>' + (colSel.ox ? (ok === true ? '<span class="o">○</span>' : ok === false ? '<span class="x">×</span>' : '') : '') +
-      '<span class="pth">' + esc(inf.k || '') + '</span>' +
+    var c = grp && R.stats[grp] ? R.stats[grp][b][i] : null, ex = colSel.exp && qt && qt.e ? expParse(qt.e) : null, perCh = ex && ex.n >= 2;
+    h += '<div class="pq" id="pq-' + no + '"><div class="pqm"><div class="pqh"><b>' + no + '</b>' + (colSel.ox ? (ok === true ? '<span class="o">○</span>' : ok === false ? '<span class="x">×</span>' : '') : '') +
+      '<span class="pth">' + esc(((inf.g || []).join('・') + (inf.k ? '　' + inf.k : '')).replace(/^　/, '')) + '</span>' +
       (c && c[0] && key && !inf.mode ? '<span class="pth" style="margin-left:auto">正答率 ' + pct(c[6], c[0]) + '%</span>' : '') + '</div>';
     if (qt && qt.s) h += '<div class="ptxt">' + esc(qt.s.replace(/[ \t　]*(［写真あり］|\[写真あり\])[ \t　]*/g, '（写真あり）')) + '</div>';
     ['a','b','c','d','e'].forEach(function(ch, j){
       var ct = qt && qt.c ? (qt.c[j] || '') : '';
       if (!ct && !c) return;
-      var isK = colSel.key && key.indexOf(ch) >= 0, isM = colSel.mine && my.indexOf(ch) >= 0;
-      h += '<div class="pch' + (isK ? ' ok' : '') + (isM ? ' me' : '') + '"><span class="plt">' + ch + '</span><span>' + esc(ct) + (isK ? '　◎正答' : '') + (isM ? '　●あなた' : '') + '</span>' +
-        (c && c[0] ? '<span class="pp">' + pct(c[j + 1], c[0]) + '%</span>' : '') + '</div>';
+      var isK = colSel.key && key.indexOf(ch) >= 0, isM = colSel.mine && my.indexOf(ch) >= 0, pv = c && c[0] ? c[j + 1] / c[0] * 100 : null;
+      var tags = (isK ? (note ? '　◎正答' : '　◎') : '') + (isM ? '<span class="who">' + (note ? '　●あなた' : '　●') + '</span>' : '');
+      var ce = perCh && ex.ch[ch] ? '<span class="pce">' + esc(expStrip(ex.ch[ch], ct)) + '</span>' : '';
+      h += '<div class="pch' + (isK ? ' ok' : '') + (isM ? ' me' : '') + '"><span class="plt">' + ch + '</span><span><span class="ct">' + esc(ct) + '</span>' + tags + ce + '</span>' +
+        (pv !== null ? '<span class="pp">' + (note ? '<i style="width:' + Math.max(0.5, pv * 0.14).toFixed(1) + 'mm"></i>' : '') + pct(c[j + 1], c[0]) + '%</span>' : (note ? '<span></span>' : '')) + '</div>';
     });
     var ans = [];
     if (colSel.key) ans.push('正答：' + esc(keyText(inf) || '—'));
     if (colSel.mine) ans.push('あなた：' + (my ? my.split('').join(',') : '未回答'));
     if (ans.length) h += '<div class="pans">' + ans.join('　') + '</div>';
-    if (colSel.exp && qt && qt.e) h += '<div class="pexp">' + esc(qt.e) + '</div>';
-    h += '</div>';
+    if (ex && (!perCh || ex.sum)) h += '<div class="pexp">' + (perCh ? '<div class="pexs">' + esc(ex.sum) + '</div>' : esc(qt.e)) + '</div>';
+    h += '</div>' + (note ? '<div class="pmemo">メモ</div>' : '') + '</div>';
   });
-  return { html: h, n: items.length };
+  return { html: h + '</div>', n: items.length };
 }
 function savePdf(rowSel, colSel){
   loading(true);
@@ -2285,7 +2405,7 @@ function qcardHtml(b, i, grp, head){
     var ek = 'e' + b + i;
     h += '<button class="expbtn" data-more="' + ek + '">' + (OPEN[ek] ? '解説を閉じる' : (qt.e ? '解説を見る' : 'AIの指摘を見る')) + '</button>';
     if (OPEN[ek]) {
-      h += '<div class="exp' + (JUST === ek ? ' fx-open' : '') + '">' + (qt.e ? '<span class="exh">解説</span>' + expHtml(qt.e) : '');
+      h += '<div class="exp' + (JUST === ek ? ' fx-open' : '') + '">' + (qt.e ? '<span class="exh">解説</span>' + expBlockHtml(qt.e, keyLetters) : '');
       if (qt.ad) h += '<div class="aino"><b>AIの指摘（検討の余地あり）</b>' + esc(qt.ad) + '</div>';
       h += '</div>';
     }
