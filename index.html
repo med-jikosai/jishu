@@ -67,6 +67,8 @@ input{font:inherit}
 .btn:disabled,.btn.dis{background:#e3e3e3;color:#9a9a9a;border-color:#e3e3e3}
 .row2{display:flex;gap:10px}.row2>*{flex:1}
 .lbl{font-size:13px;color:var(--mut);margin:0 0 8px;font-weight:600}
+.rstnote{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:#ffebeb;color:#2a2a2a;font-size:14px;line-height:1.7;text-align:left}
+.rstnote b{display:block;color:#df2020;font-size:13px;margin-bottom:2px}
 .phase{margin:14px 0 0;background:#fafaf8;border:1.5px solid #ebebe9;border-radius:14px;padding:16px 14px;text-align:center}
 .ph-ic{width:46px;height:46px;border-radius:50%;background:#ecffed;color:#1a7f37;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:600}
 .ph-h{font-size:20px;font-weight:600;margin:0 0 4px;line-height:1.4}
@@ -903,6 +905,7 @@ button.kpi.cta .go{animation:fxNudge 2.4s ease-in-out infinite}
     <div class="ft"><div class="fi">🔒</div><div><b>完全匿名</b><span>名前・学籍番号・メールアドレスは入力しません。</span></div></div>
     <div class="kbd">PCではキーボードでも入力できます：<kbd>a</kbd>〜<kbd>e</kbd> で選ぶ、<kbd>←</kbd><kbd>→</kbd> で移動</div>
   </aside>
+  <div class="rstnote" id="rstnote" role="status" hidden></div>
   <h1 class="ttl">統一試験 自己採点</h1>
   <div class="phase" id="phase"><div class="ph-ic" aria-hidden="true">✓</div><p class="ph-h" id="ph-h">統一試験 自己採点</p><p class="ph-s" id="ph-s">回答を入れると、正答公開後に点数と平均・分布がわかります。</p><p class="ph-n" id="ph-n" hidden>※時間は目安です。日程は必ず各自で確認してください。</p></div>
   <p class="mut sm" style="margin:8px 0 0;text-align:center">名前・学籍番号は不要です。</p>
@@ -936,6 +939,7 @@ button.kpi.cta .go{animation:fxNudge 2.4s ease-in-out infinite}
 </section>
 
 <section id="scr-closed" class="scr" hidden>
+  <div class="rstnote" id="rstnote2" role="status" hidden></div>
   <h1 class="ttl">統一試験 自己採点</h1>
   <div class="closedbox"><div class="ci">⏸</div><p class="ct">受付期間外です</p><p class="cs" id="closed-sub">受付が始まるまで、しばらくお待ちください。</p></div>
   <div id="closed-res" hidden>
@@ -1174,8 +1178,17 @@ function renderPhase(){
   if (bar) { bar.innerHTML = '<b>' + esc(p.h) + '</b> ' + esc(p.s) + (p.note ? '<small>※時間は目安です。日程は必ず各自で確認してください。</small>' : ''); bar.hidden = S.status === 'final'; }
 }
 setInterval(function(){ if (!$('scr-top').hidden || !$('scr-input').hidden) { renderPhase(); if (!$('scr-input').hidden && !endTab) renderTabs(); } }, 30000);
+// 運営が決めた日時より前に作ったアカウント（コード）はリセット済み、と最初の画面に出す
+var RESET_AT = null;
+function renderResetNote(){
+  var t = RESET_AT ? '<b>お知らせ</b>' + esc(fmtDT(RESET_AT)) + 'より前に作ったアカウント（コード）はリセットされています。お手数ですが、もう一度はじめから入力してください。' : '';
+  ['rstnote', 'rstnote2'].forEach(function(id){ var el = $(id); if (el) { el.innerHTML = t; el.hidden = !t; } });
+}
+function fmtDT(ms){ var d = new Date(ms); return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
 function showTop(r){
-  if (r) { if (r.now) S.offset = r.now - Date.now(); S.published = !!r.published; S.resAt = r.resAt || null; INV_ON = !!r.invOn; }
+  if (r) { if (r.now) S.offset = r.now - Date.now(); S.published = !!r.published; S.resAt = r.resAt || null; INV_ON = !!r.invOn; RESET_AT = r.resetAt || null; }
+  else call('apiPing', [], function(p){ if (p) { RESET_AT = p.resetAt || null; renderResetNote(); } }, function(){});
+  renderResetNote();
   var needInv = INV_ON && !INV;
   $('invbox').hidden = !needInv; $('gradebox').hidden = needInv;
   renderPhase();
@@ -1300,6 +1313,7 @@ function boot(){
     loading(true);
     var done = false, fin = function(r){
       if (done) return; done = true; loading(false);
+      if (r) RESET_AT = r.resetAt || null;
       if (r && r.accepting === false) showClosed(!!r.published); else showTop(r);
     };
     setTimeout(function(){ fin(null); }, 4000);
@@ -1310,6 +1324,7 @@ function showClosed(published){
   closeAll();
   $('closed-sub').textContent = published ? '入力の受付は終了しました。' : '受付が始まるまで、しばらくお待ちください。';
   $('closed-res').hidden = !published;
+  renderResetNote();
   show('scr-closed');
 }
 function closeAll(){ try { clearTimeout(idleT); clearTimeout(retryT); } catch(e){} loading(false); }
@@ -1334,7 +1349,7 @@ function openCode(code, row, fromLocal){
       else { applyServer(st); saveLocal(); route(); }
     }, function(e){
       var m = errMsg(e);
-      if (isClosedErr(m)) { resCacheClear(); showClosed(false); call('apiPing', [], function(r){ if (r && r.accepting === false) showClosed(!!r.published); }, function(){}); }
+      if (isClosedErr(m)) { resCacheClear(); showClosed(false); call('apiPing', [], function(r){ if (r) { RESET_AT = r.resetAt || null; renderResetNote(); } if (r && r.accepting === false) showClosed(!!r.published); }, function(){}); }
     });
     return;
   }
@@ -1357,7 +1372,7 @@ function openCode(code, row, fromLocal){
   }, function(e){
     loading(false);
     var m = errMsg(e);
-    if (isClosedErr(m)) { if (!$('scr-closed').hidden && !$('closed-res').hidden) toast('入力を終了していないため、結果は見られません'); showClosed(!!S.published); call('apiPing', [], function(r){ if (r && r.accepting === false) showClosed(!!r.published); }, function(){}); return; }
+    if (isClosedErr(m)) { if (!$('scr-closed').hidden && !$('closed-res').hidden) toast('入力を終了していないため、結果は見られません'); showClosed(!!S.published); call('apiPing', [], function(r){ if (r) { RESET_AT = r.resetAt || null; renderResetNote(); } if (r && r.accepting === false) showClosed(!!r.published); }, function(){}); return; }
     if (quick && !(/見つかりません/.test(m) && local.row)) return; // 未登録ならこの後の自動保存で登録される
     if (fromLocal && /見つかりません/.test(m)) clearLocal();
     toast(m);
