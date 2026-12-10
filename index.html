@@ -1310,7 +1310,16 @@ function saveLocal(){
   try { localStorage.setItem(LS_KEY, JSON.stringify({ code:S.code, row:S.row, grade:S.grade, status:S.status, answers:S.answers, dirty:S.dirty, linkSaved:S.linkSaved, counts:S.counts, picks:S.picks })); } catch(e){}
 }
 function loadLocal(){ try { return JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch(e){ return null; } }
-function clearLocal(){ try { localStorage.removeItem(LS_KEY); } catch(e){} }
+function clearLocal(){ try { localStorage.removeItem(LS_KEY); localStorage.removeItem('tk_res'); } catch(e){} }
+// サーバーにこのコードがもう無い（運営がリセットした）→ この端末の記録も消して、はじめの画面に戻す
+function isGoneErr(m){ return /見つかりません/.test(m); }
+function codeGone(code){
+  var local = loadLocal(); if (!local || !code || local.code === code) clearLocal();
+  resCacheClear(); R = null; S.code = ''; S.row = 0; S.status = ''; S.res = null; S.answers = emptyAnswers(); S.dirty = {}; S.linkSaved = false;
+  if (INIT_CODE && INIT_CODE === code) { INIT_CODE = ''; try { var u = new URL(location.href); u.searchParams.delete('k'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch(e){} }
+  closeAll(); showTop(null);
+  toast('このコードはリセットされています。もう一度はじめから入力してください');
+}
 
 function applyServer(st){
   var local = loadLocal();
@@ -1378,9 +1387,10 @@ function openCode(code, row, fromLocal){
     gotResult(cres);
     call('apiLoad', [code, row || 0], function(st){
       if (st.status === 'final' && st.published && st.res) { applyServer(st); var r1 = S.res; S.res = null; updateResult(r1); saveLocal(); }
-      else { applyServer(st); saveLocal(); route(); }
+      else { resCacheClear(); applyServer(st); saveLocal(); route(); }
     }, function(e){
       var m = errMsg(e);
+      if (isGoneErr(m)) { codeGone(code); return; }
       if (isClosedErr(m)) { resCacheClear(); showClosed(false); call('apiPing', [], function(r){ if (r) { RESET_AT = r.resetAt || null; renderResetNote(); } if (r && r.accepting === false) showClosed(!!r.published); }, function(){}); }
     });
     return;
@@ -1406,7 +1416,7 @@ function openCode(code, row, fromLocal){
     var m = errMsg(e);
     if (isClosedErr(m)) { if (!$('scr-closed').hidden && !$('closed-res').hidden) toast('入力を終了していないため、結果は見られません'); showClosed(!!S.published); call('apiPing', [], function(r){ if (r) { RESET_AT = r.resetAt || null; renderResetNote(); } if (r && r.accepting === false) showClosed(!!r.published); }, function(){}); return; }
     if (quick && !(/見つかりません/.test(m) && local.row)) return; // 未登録ならこの後の自動保存で登録される
-    if (fromLocal && /見つかりません/.test(m)) clearLocal();
+    if (isGoneErr(m) && local && local.code === code) { codeGone(code); return; }
     toast(m);
     showTop(null);
     setTimeout(function(){ var ci = !$('scr-closed').hidden ? $('codeinp2') : $('codeinp'); if (ci && ci.offsetParent) fxShake(ci); }, 50);
@@ -1782,7 +1792,7 @@ function finalize(){
 var R = null, fGrp = 'all', fBlk = 'A', fOx = 'all', fCat = 'all', fDeptOff = [], fReq = false, fRmin = 0, fRmax = 100, fBox = false;
 function loadResult(){
   loadSteps(['点数を計算しています', 'みんなの平均・分布を集計しています', '画面を準備しています']);
-  call('apiResult', [S.code, S.row], function(r){ loadStepsDone(function(){ gotResult(r); }); }, function(e){ loadStepsDone(function(){ toast(errMsg(e)); showSave('done'); }); });
+  call('apiResult', [S.code, S.row], function(r){ loadStepsDone(function(){ gotResult(r); }); }, function(e){ loadStepsDone(function(){ var m = errMsg(e); if (isGoneErr(m)) { codeGone(S.code); return; } toast(m); showSave('done'); }); });
 }
 function gotResult(r){
   {
@@ -1815,7 +1825,7 @@ document.addEventListener('click', function(e){
     if (!r) return;
     var changed = r.statsAt !== before; updateResult(r); renderUpd(changed);
     toast(changed ? '最新の集計にしました' : 'いまが最新です');
-  }, function(err){ b.classList.remove('busy'); toast(errMsg(err)); });
+  }, function(err){ b.classList.remove('busy'); var m = errMsg(err); if (isGoneErr(m)) { codeGone(S.code); return; } toast(m); });
 });
 
 // ---------- 速く開くための保存（この端末の中だけ） ----------
