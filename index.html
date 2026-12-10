@@ -8,7 +8,7 @@
 /* Apps Script の google.script.run と同じ使い方で、Googleのログイン情報を送らずにサーバーを呼ぶ */
 (function(){
   var API = 'https://script.google.com/macros/s/AKfycbzzpBwhhcDJEOE5SQlvWHwvWYNgrU4xGrNJO8j5JXHPBsKbpBHimZibp3KoFDRKnU-t/exec';
-  var NAMES = ['apiStart','apiPing','apiLoad','apiSave','apiFinalize','apiResult','apiQText','apiQTextAll','apiRequest','apiReqList', 'apiReqAll'];
+  var NAMES = ['apiStart','apiPing','apiLoad','apiSave','apiFinalize','apiResult','apiQText','apiQTextAll','apiRequest','apiReqList', 'apiReqAll','apiImgList','apiImg'];
   function runner(ok, ng){
     var r = {
       withSuccessHandler: function(h){ return runner(h, ng); },
@@ -544,6 +544,27 @@ button.reqcnt{cursor:pointer}
 .fmtsel button{flex:1;min-width:0;border:1px solid #d0d0cc;border-radius:9999px;background:#fff;color:var(--pri);font-weight:600;font-size:14px;line-height:1.3;padding:9px 8px;white-space:normal}
 .fmtsel button.on{background:var(--pri);border-color:var(--pri);color:#fff}
 #printarea{display:none}
+/* 問題の画像（持ち出し禁止：端末に保存しない・透かしを重ねる） */
+.imgbtn{display:inline-flex;align-items:center;gap:6px;margin:2px 0 8px;padding:7px 14px;border-radius:999px;border:1px solid #2a2a2a;background:#fff;color:#2a2a2a;font-weight:700;font-size:13.5px;cursor:pointer}
+.imgbtn::before{content:"";width:14px;height:11px;border:2px solid currentColor;border-radius:3px;box-sizing:border-box}
+.imgnote{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#f2f2f0;font-size:13px;line-height:1.6}
+.imgnote .row2{display:flex;gap:6px;margin-top:6px}
+.imgnote input{flex:1;min-width:0;padding:7px 10px;border:1px solid #d6d6d2;border-radius:999px;font-size:14px;text-transform:uppercase}
+.imgnote button{padding:7px 14px;border-radius:999px;border:0;background:#2a2a2a;color:#fff;font-weight:700}
+#imgv{position:fixed;inset:0;z-index:9999;background:#141414;color:#fff;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#imgv[hidden]{display:none}
+#imgv .iv-top{display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))}
+#imgv .iv-top b{font-size:17px}
+#imgv .iv-top span{color:#b9b9b2;font-size:13px;flex:1}
+#imgv button{padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-weight:700;font-size:13.5px}
+#imgv .iv-body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-start;justify-content:center;position:relative}
+#imgv canvas{display:block;width:100%;height:auto;max-width:1100px;margin:auto;-webkit-touch-callout:none;pointer-events:auto}
+#imgv.zoom canvas{width:230%;max-width:none;margin:0}
+#imgv .iv-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#b9b9b2;font-size:14px;text-align:center;padding:20px}
+#imgv .iv-bot{display:flex;align-items:center;gap:8px;padding:8px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+#imgv .iv-bot p{flex:1;margin:0;font-size:11.5px;color:#b9b9b2;line-height:1.5;text-align:center}
+#imgv .iv-bot button[disabled]{opacity:.3}
+@media print{ #imgv,.imgbtn,.imgnote{display:none!important} }
 @media print{
   body.printing>*:not(#printarea){display:none!important}
   body.printing #printarea{display:block}
@@ -1067,6 +1088,7 @@ button.kpi.cta .go{animation:fxNudge 2.4s ease-in-out infinite}
    <div class="fmain">
     <div class="fcount" id="f-count"></div>
     <div class="expall" id="f-exp" hidden><button data-expall="1">解説をすべて開く</button><button data-expall="0">解説をすべて閉じる</button></div>
+    <div class="imgnote" id="imgnote" hidden></div>
     <div id="cards"></div>
    </div>
    <div class="qdetail" id="qdetail"></div>
@@ -1085,6 +1107,12 @@ button.kpi.cta .go{animation:fxNudge 2.4s ease-in-out infinite}
 </section>
 
 <div id="printarea" aria-hidden="true"></div>
+
+<div id="imgv" hidden role="dialog" aria-label="問題の画像">
+ <div class="iv-top"><b id="iv-t"></b><span id="iv-n"></span><button id="iv-z">拡大</button><button id="iv-x">閉じる</button></div>
+ <div class="iv-body" id="iv-body"><canvas id="iv-c" width="0" height="0"></canvas><div class="iv-load" id="iv-load"></div></div>
+ <div class="iv-bot"><button id="iv-p">‹ 前</button><p>持ち出し禁止です。保存・撮影・共有はしないでください。<br>画像にはあなたのコードが入っています。</p><button id="iv-nx">次 ›</button></div>
+</div>
 
 <div class="sharebar" id="sharebar" hidden><button class="btn pri" id="btn-sharecard">結果カードを画像で共有</button></div>
 
@@ -1315,7 +1343,7 @@ function clearLocal(){ try { localStorage.removeItem(LS_KEY); localStorage.remov
 function isGoneErr(m){ return /見つかりません/.test(m); }
 function codeGone(code){
   var local = loadLocal(); if (!local || !code || local.code === code) clearLocal();
-  resCacheClear(); R = null; S.code = ''; S.row = 0; S.status = ''; S.res = null; S.answers = emptyAnswers(); S.dirty = {}; S.linkSaved = false;
+  resCacheClear(); R = null; IMGS = null; IMGC = {}; IMGO = []; IMG_FOR = ''; S.code = ''; S.row = 0; S.status = ''; S.res = null; S.answers = emptyAnswers(); S.dirty = {}; S.linkSaved = false;
   if (INIT_CODE && INIT_CODE === code) { INIT_CODE = ''; try { var u = new URL(location.href); u.searchParams.delete('k'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch(e){} }
   closeAll(); showTop(null);
   toast('このコードはリセットされています。もう一度はじめから入力してください');
@@ -1798,6 +1826,7 @@ function gotResult(r){
   {
     R = r; SKEW = r.now ? r.now - Date.now() : 0; renderDl(); QT = {}; OPEN = {}; fGrp = firstOpen(); RK = { kind: 'hard', blk: 'all', grp: fGrp }; fBlk = 'A'; fOx = 'all'; fCat = 'all'; fDeptOff = []; fReq = false; REQL = {}; fRmin = 0; fRmax = 100; fBox = false; fQ = ''; fMore = 60; $('f-q').value = ''; $('f-qx').hidden = true;
     fSel = ''; RK.sel = ''; $('ab-who').textContent = R.grade + '年　コード ' + fmtCode(S.code);
+    if (IMG_FOR !== S.code) { IMGS = null; IMGC = {}; IMGO = []; IMG_FOR = S.code; renderImgNote(); loadImgList(); }
     SEG_NOW = ''; DM_PREV = ''; FX_SIG = ''; FX_RSIG = '';
     prefetchQText();
     renderScore(); renderStats(); show('scr-result'); setSeg('score'); renderUpd();
@@ -1834,6 +1863,117 @@ function resCachePut(code, r){ try { localStorage.setItem('tk_res', JSON.stringi
 function resCacheClear(){ try { localStorage.removeItem('tk_res'); localStorage.removeItem('tk_qt'); } catch(e){} }
 function resSig(r){ var o = {}; for (var k in r) if (k !== 'now') o[k] = r[k]; return JSON.stringify(o); }
 // 裏で取ってきた最新の結果に差し替える（絞り込みや開いている画面はそのまま）
+// ---------- 問題の画像 ----------
+// 画像は運営のドライブから1枚ずつ受け取り、透かしを重ねた絵（canvas）にして見せる。
+// 端末（localStorage など）には残さず、このページを閉じれば消える
+var IMGS = null, IMGC = {}, IMGO = [], IMG_FOR = '', IV = null, IV_SEQ = 0;
+function loadImgList(after){
+  if (!S.code) return;
+  var code = S.code;
+  call('apiImgList', [S.code, S.row, INV], function(r){
+    if (code !== S.code) return;
+    IMGS = r || { on: false }; renderImgNote();
+    if (R && !$('res-stats').hidden) renderStats();
+    if (R && !$('res-rank').hidden) renderRank();
+    if (after) after(IMGS);
+  }, function(){ if (code === S.code) { IMGS = { on: false }; renderImgNote(); } });
+}
+function renderImgNote(){
+  var el = $('imgnote'); if (!el) return;
+  if (!(IMGS && IMGS.on && IMGS.needInv)) { el.hidden = true; el.innerHTML = ''; return; }
+  el.innerHTML = '問題の画像を見るには、配布された<b>合言葉</b>を入れてください。' +
+    '<div class="row2"><input id="imginv" autocomplete="off" autocapitalize="characters" placeholder="合言葉"><button id="imginv-ok">見る</button></div>';
+  el.hidden = false;
+}
+document.addEventListener('click', function(e){
+  if (e.target && e.target.id === 'imginv-ok') {
+    var v = ($('imginv').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (v.length < 4) { fxShake($('imginv')); toast('合言葉を入れてください'); return; }
+    setInv(v);
+    loadImgList(function(r){ toast(r.needInv ? '合言葉が違います' : '画像が見られるようになりました'); });
+    return;
+  }
+  var b = e.target.closest && e.target.closest('[data-img]');
+  if (b) { e.preventDefault(); openImg(b.getAttribute('data-img'), 1); }
+});
+function openImg(q, k){
+  var n = (IMGS && IMGS.n && IMGS.n[q]) || 0; if (!n) return;
+  IV = { q: q, k: Math.max(1, Math.min(n, k)), n: n }; var my = ++IV_SEQ;
+  $('imgv').hidden = false; $('imgv').classList.remove('zoom'); $('iv-z').textContent = '拡大';
+  document.documentElement.style.overflow = 'hidden';
+  $('iv-t').textContent = q; $('iv-n').textContent = n > 1 ? IV.k + ' / ' + n + '枚目' : '';
+  $('iv-p').disabled = IV.k <= 1; $('iv-nx').disabled = IV.k >= n;
+  $('iv-p').style.visibility = $('iv-nx').style.visibility = n > 1 ? '' : 'hidden';
+  var c = $('iv-c'); c.width = 0; c.height = 0;
+  var key = q + '_' + IV.k;
+  if (IMGC[key]) { drawImg(IMGC[key], my); return; }
+  $('iv-load').textContent = '画像を読み込んでいます…'; $('iv-load').hidden = false;
+  fetchImg(q, IV.k, function(v){ if (my === IV_SEQ) drawImg(v, my); }, function(m){
+    if (my !== IV_SEQ) return;
+    $('iv-load').textContent = '読み込めませんでした：' + m;
+    if (/合言葉|公開していません|終了すると/.test(m)) { closeImg(); toast(m); loadImgList(); }
+  });
+}
+function fetchImg(q, k, ok, ng){
+  var code = S.code;
+  call('apiImg', [S.code, S.row, INV, q, k], function(r){
+    if (code !== S.code || !r || !r.d) return;
+    var v = { m: r.m || 'image/jpeg', d: r.d }, key = q + '_' + k;
+    IMGC[key] = v; IMGO.push(key);
+    while (IMGO.length > 10) delete IMGC[IMGO.shift()]; // 手元に置くのは最近の10枚まで（メモリだけ）
+    if (ok) ok(v);
+  }, function(e){ if (ng) ng(errMsg(e)); });
+}
+function drawImg(v, my){
+  var img = new Image();
+  img.onload = function(){
+    if (my !== IV_SEQ) return;
+    var c = $('iv-c'), w = img.naturalWidth, h = img.naturalHeight;
+    c.width = w; c.height = h;
+    var x = c.getContext('2d'); x.drawImage(img, 0, 0); wmark(x, w, h);
+    img.onload = null; img.src = '';
+    $('iv-load').hidden = true;
+    // 同じ問題の次の1枚だけ先に読んでおく
+    if (IV && IV.k < IV.n && !IMGC[IV.q + '_' + (IV.k + 1)]) fetchImg(IV.q, IV.k + 1);
+  };
+  img.onerror = function(){ if (my === IV_SEQ) $('iv-load').textContent = '画像を表示できませんでした'; };
+  img.src = 'data:' + v.m + ';base64,' + v.d;
+}
+/** コードの先頭4文字・表示した日時・「持ち出し禁止」を、斜めに全面に重ねる */
+function wmark(x, w, h){
+  var d = new Date(Date.now() + (SKEW || 0)), p = function(n){ return ('0' + n).slice(-2); };
+  var t = (S.code || '').slice(0, 4) + '　' + d.getFullYear() + '/' + p(d.getMonth() + 1) + '/' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + '　持ち出し禁止';
+  var fs = Math.max(14, Math.round(Math.min(w, h) / 20)), R0 = Math.sqrt(w * w + h * h);
+  x.save(); x.translate(w / 2, h / 2); x.rotate(-Math.PI / 6);
+  x.font = '700 ' + fs + 'px "Hiragino Sans","Noto Sans JP",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  var tw = x.measureText(t).width + fs * 2.5, lh = fs * 3.4, row = 0;
+  x.lineWidth = Math.max(1, fs / 9); x.lineJoin = 'round';
+  for (var yy = -R0; yy < R0; yy += lh, row++) {
+    for (var xx = -R0 + (row % 2 ? tw / 2 : 0); xx < R0; xx += tw) {
+      x.strokeStyle = 'rgba(0,0,0,.20)'; x.strokeText(t, xx, yy);
+      x.fillStyle = 'rgba(255,255,255,.32)'; x.fillText(t, xx, yy);
+    }
+  }
+  x.restore();
+}
+function closeImg(){
+  IV = null; IV_SEQ++;
+  var c = $('iv-c'); c.width = 0; c.height = 0;
+  $('imgv').hidden = true; document.documentElement.style.overflow = '';
+}
+$('iv-x').onclick = closeImg;
+$('iv-p').onclick = function(){ if (IV && IV.k > 1) openImg(IV.q, IV.k - 1); };
+$('iv-nx').onclick = function(){ if (IV && IV.k < IV.n) openImg(IV.q, IV.k + 1); };
+$('iv-z').onclick = function(){ var z = $('imgv').classList.toggle('zoom'); this.textContent = z ? '全体' : '拡大'; };
+['contextmenu', 'dragstart', 'selectstart'].forEach(function(ev){ $('imgv').addEventListener(ev, function(e){ e.preventDefault(); }); });
+document.addEventListener('keydown', function(e){
+  if ($('imgv').hidden) return;
+  if (e.key === 'Escape') closeImg();
+  else if (e.key === 'ArrowLeft') $('iv-p').click();
+  else if (e.key === 'ArrowRight') $('iv-nx').click();
+});
+window.addEventListener('beforeprint', closeImg);
+
 function updateResult(r){
   if (!R || resSig(R) === resSig(r)) { if (R) { R.now = r.now; SKEW = r.now ? r.now - Date.now() : 0; renderDl(); renderUpd(); } return; }
   R = r; SKEW = r.now ? r.now - Date.now() : 0; renderDl(); resCachePut(S.code, r);
@@ -2467,6 +2607,8 @@ function qcardHtml(b, i, grp, head){
   if (th) h += '<div class="theme">' + th + '</div>';
   if (inf.q) h += '<a class="qbbtn" href="' + esc(inf.q) + '" target="_blank" rel="noopener"><b>QB</b>' + esc(inf.k || '元の問題') + ' を開く<span>↗</span></a>';
   if (qt && qt.s) h += qtextHtml(qt.s, b + i);
+  var nImg = IMGS && IMGS.n && IMGS.n[b + (i+1)];
+  if (nImg) h += '<div><button class="imgbtn" data-img="' + b + (i+1) + '">画像を見る' + (nImg > 1 ? '（' + nImg + '枚）' : '') + '</button></div>';
   else if (inf.h && QT[b] === 'loading') h += '<div class="skl" aria-label="問題文を読み込み中"><i></i><i></i><i style="width:72%"></i></div>';
   ['a','b','c','d','e'].forEach(function(ch, j){
     var cnt = c[j+1], p = n ? cnt / n * 100 : 0;
