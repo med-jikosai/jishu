@@ -8,7 +8,7 @@
 /* Apps Script の google.script.run と同じ使い方で、Googleのログイン情報を送らずにサーバーを呼ぶ */
 (function(){
   var API = 'https://script.google.com/macros/s/AKfycbzzpBwhhcDJEOE5SQlvWHwvWYNgrU4xGrNJO8j5JXHPBsKbpBHimZibp3KoFDRKnU-t/exec';
-  var NAMES = ['apiStart','apiPing','apiLoad','apiSave','apiFinalize','apiResult','apiQText','apiQTextAll','apiRequest','apiReqList', 'apiReqAll','apiImgList','apiImg'];
+  var NAMES = ['apiStart','apiPing','apiLoad','apiSave','apiFinalize','apiResult','apiQText','apiQTextAll','apiRequest','apiReqList', 'apiReqAll','apiImgList','apiImg','apiSvState','apiSurvey'];
   function runner(ok, ng){
     var r = {
       withSuccessHandler: function(h){ return runner(h, ng); },
@@ -964,6 +964,67 @@ button:active:not(:disabled),.btn:active{transform:scale(.965)}
   #res-stats .fside>.srch,#res-stats .ftog,#res-stats .fside>#f-grp,#res-stats .fside>#f-blk,#res-stats .fside>#f-box{display:none!important}
   #res-stats .fside{margin:0}
 }
+/* アンケート */
+.svcta{display:flex;align-items:center;gap:14px;margin:20px 0 4px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,#e5f0ff,#fff8d6);text-align:left}
+.svcta .svc-t{flex:1;min-width:0}
+.svcta b{display:block;font-size:15px;margin-bottom:2px}
+.svcta span{font-size:12.5px;color:#55554d;line-height:1.5}
+.svcta button{flex-shrink:0;height:40px;padding:0 18px;border-radius:999px;border:0;background:#2a2a2a;color:#fff;font-weight:700;font-size:14px;font-family:inherit}
+#svpop .mbox{max-width:380px;text-align:center}
+#svpop .sv-ic{width:58px;height:58px;margin:4px auto 10px;border-radius:18px;background:linear-gradient(135deg,#0066ff,#5aa2ff);color:#fff;display:flex;align-items:center;justify-content:center;animation:svPop .6s var(--sp,ease) .1s both}
+#svpop .sv-ic svg{width:30px;height:30px}
+@keyframes svPop{0%{transform:scale(.4) rotate(-12deg);opacity:0}60%{transform:scale(1.08) rotate(3deg);opacity:1}100%{transform:none}}
+#svpop h3{font-size:18px;margin:0 0 6px}
+#svpop p{font-size:13.5px;color:#55554d;line-height:1.65;margin:0 0 16px}
+#svpop .btn+.btn{margin-top:4px}
+#svbox .mbox{max-width:520px;width:100%;padding:0;display:flex;flex-direction:column;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);min-height:min(560px,calc(100dvh - 40px));overflow:hidden;text-align:left}
+#svbox .mbox::before{margin:8px auto 0}
+#svbox .sv-top{display:flex;align-items:center;gap:12px;padding:14px 16px 6px}
+#svbox .sv-prog{flex:1;height:6px;border-radius:999px;background:#f2f2f0;overflow:hidden}
+#svbox .sv-prog i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#0066ff,#5aa2ff);transition:width .45s var(--ez,ease)}
+#svbox .sv-pn{font-size:12px;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
+#svbox .sv-x{width:34px;height:34px;border-radius:999px;border:0;background:#f2f2f0;font-size:17px;color:#2a2a2a;flex-shrink:0}
+#svbox .sv-stage{flex:1;overflow:auto;padding:12px 20px 16px;-webkit-overflow-scrolling:touch}
+#svbox .sv-q{animation:svIn .38s var(--ez,ease) both}
+#svbox .sv-q.back{animation-name:svInL}
+@keyframes svIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes svInL{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+#svbox .sv-tag{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;margin-bottom:8px;background:#2a2a2a;color:#fff}
+#svbox .sv-tag.opt{background:#f2f2f0;color:var(--mut)}
+#svbox .sv-qt{font-size:18px;font-weight:700;line-height:1.5;margin:0 0 6px}
+#svbox .sv-hint{font-size:12.5px;color:var(--mut);margin:0 0 14px}
+#svbox .sv-scale{display:flex;justify-content:space-between;gap:8px;margin:18px 0 6px}
+#svbox .sv-scale button{flex:1;aspect-ratio:1;max-width:62px;border-radius:999px;border:1.5px solid #d6d6d2;background:#fff;font-size:20px;font-weight:700;color:#2a2a2a;transition:transform .2s var(--sp,ease),background .2s,border-color .2s}
+#svbox .sv-scale button.on{background:#0066ff;border-color:#0066ff;color:#fff;transform:scale(1.1)}
+#svbox .sv-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+#svbox .sv-opts{display:flex;flex-direction:column;gap:8px}
+#svbox .sv-opts.chips{flex-direction:row;flex-wrap:wrap}
+#svbox .sv-o{display:flex;align-items:center;gap:10px;width:100%;padding:13px 16px;border-radius:14px;border:1.5px solid #e2e2de;background:#fff;font-size:15px;font-weight:600;color:#2a2a2a;text-align:left;font-family:inherit;transition:background .15s,border-color .15s,transform .15s}
+#svbox .sv-o:active{transform:scale(.98)}
+#svbox .sv-o.on{border-color:#0066ff;background:#e5f0ff;color:#0047b3}
+#svbox .chips .sv-o{width:auto;padding:9px 14px;border-radius:999px;font-size:14px}
+#svbox .chips .sv-o.on::before{content:"✓";font-weight:700}
+#svbox textarea{width:100%;min-height:130px;border:1.5px solid #e2e2de;border-radius:14px;padding:12px 14px;font-size:16px;font-family:inherit;line-height:1.6;resize:vertical;box-sizing:border-box}
+#svbox textarea:focus{outline:none;border-color:#0066ff}
+#svbox .sv-other{margin-top:12px}
+#svbox .sv-other textarea{min-height:80px}
+#svbox .sv-foot{display:flex;gap:10px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #ebebe9}
+#svbox .sv-foot button{height:50px;border-radius:999px;border:0;font-weight:700;font-size:15.5px;font-family:inherit}
+#svbox .sv-back{padding:0 20px;background:#f2f2f0;color:#2a2a2a}
+#svbox .sv-next{flex:1;background:#2a2a2a;color:#fff;position:relative;transition:opacity .2s}
+#svbox .sv-next:disabled{opacity:.3}
+#svbox .sv-done{text-align:center;padding:36px 8px 10px}
+#svbox .sv-done svg{width:96px;height:96px}
+#svbox .sv-done circle{stroke-dasharray:283;stroke-dashoffset:283;animation:svDraw .7s ease .1s forwards}
+#svbox .sv-done path{stroke-dasharray:60;stroke-dashoffset:60;animation:svDraw .45s ease .7s forwards}
+@keyframes svDraw{to{stroke-dashoffset:0}}
+#svbox .sv-done h3{font-size:21px;margin:16px 0 6px;animation:svIn .5s var(--ez,ease) .9s both}
+#svbox .sv-done p{font-size:14px;color:#55554d;line-height:1.7;margin:0 0 22px;animation:svIn .5s var(--ez,ease) 1s both}
+@media (max-width:767px){
+  #svbox .mbox{max-height:94vh;max-height:94dvh;min-height:78vh;min-height:78dvh;border-radius:22px 22px 0 0;padding-bottom:0}
+}
+@media print{ .svcta,#svpop,#svbox{display:none!important} }
+
 /* 診療科別 */
 .dstat{margin:22px 0 4px}
 .dstat .dslegend{display:flex;gap:14px;font-size:11.5px;color:var(--mut);margin:0 0 6px}
@@ -1240,7 +1301,24 @@ button.kpi.cta .go{animation:fxNudge 2.4s ease-in-out infinite}
     <button class="mm-i" id="mm-share" data-mm="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>結果カードを共有</span></button>
     <button class="mm-i" id="mm-save" data-mm="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14h6M9 17h4"/></svg><span>PDF・CSVで保存<small>GoodNotes などに読み込む</small></span></button>
     <button class="mm-i" id="mm-upd" data-mm="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></svg><span>最新の集計にする<small id="mm-updt"></small></span></button>
+    <button class="mm-i" id="mm-sv" data-mm="1" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M16 6h2a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h2"/><path d="M9 12l2 2 4-4"/></svg><span>アンケートに答える<small>9問・約2分・匿名</small></span></button>
     <div id="mm-reqw"><div class="mm-sep"></div><button class="mm-i" id="mm-req" data-mm="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>検討依頼のしかた<small id="mm-reqt"></small></span></button></div>
+  </div>
+</div>
+<div class="modal" id="svpop" hidden role="dialog" aria-modal="true" aria-label="アンケートのお願い">
+  <div class="mbox">
+    <div class="sv-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M16 6h2a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h2"/><path d="M9 12l2 2 4-4M9 17h6"/></svg></div>
+    <h3>アンケートにご協力ください</h3>
+    <p>来年の統一試験に向けて、このサイトをもっと使いやすくするためのアンケートです。<br><b>9問・約2分・匿名</b>（コードや点数は残りません）</p>
+    <button class="btn pri" id="svpop-go">回答する</button>
+    <button class="btn" id="svpop-later" style="color:var(--mut);font-size:15px;min-height:44px">あとで</button>
+  </div>
+</div>
+<div class="modal" id="svbox" hidden role="dialog" aria-modal="true" aria-label="アンケート">
+  <div class="mbox">
+    <div class="sv-top"><div class="sv-prog"><i id="sv-pi"></i></div><span class="sv-pn" id="sv-pn"></span><button class="sv-x" id="sv-x" aria-label="閉じる">×</button></div>
+    <div class="sv-stage" id="sv-stage"></div>
+    <div class="sv-foot" id="sv-foot"><button class="sv-back" id="sv-back">戻る</button><button class="sv-next" id="sv-next">次へ</button></div>
   </div>
 </div>
 <div class="modal" id="reqhow" hidden role="dialog" aria-modal="true" aria-label="検討依頼のしかた">
@@ -1482,7 +1560,7 @@ function clearLocal(){ try { localStorage.removeItem(LS_KEY); localStorage.remov
 function isGoneErr(m){ return /見つかりません/.test(m); }
 function codeGone(code){
   var local = loadLocal(); if (!local || !code || local.code === code) clearLocal();
-  resCacheClear(); R = null; IMGS = null; IMGC = {}; IMGO = []; IMG_FOR = ''; S.code = ''; S.row = 0; S.status = ''; S.res = null; S.answers = emptyAnswers(); S.dirty = {}; S.linkSaved = false;
+  resCacheClear(); R = null; IMGS = null; IMGC = {}; IMGO = []; IMG_FOR = ''; SV = null; SV_FOR = ''; clearTimeout(SV_T); S.code = ''; S.row = 0; S.status = ''; S.res = null; S.answers = emptyAnswers(); S.dirty = {}; S.linkSaved = false;
   if (INIT_CODE && INIT_CODE === code) { INIT_CODE = ''; try { var u = new URL(location.href); u.searchParams.delete('k'); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch(e){} }
   closeAll(); showTop(null);
   toast('このコードはリセットされています。もう一度はじめから入力してください');
@@ -1966,6 +2044,7 @@ function gotResult(r){
     R = r; SKEW = r.now ? r.now - Date.now() : 0; renderDl(); QT = {}; OPEN = {}; fGrp = firstOpen(); RK = { kind: 'hard', blk: 'all', grp: fGrp }; fBlk = 'A'; fOx = 'all'; fCat = 'all'; fDeptOff = []; fReq = false; REQL = {}; fRmin = 0; fRmax = 100; fBox = false; fQ = ''; fMore = 60; $('f-q').value = ''; $('f-qx').hidden = true;
     fSel = ''; RK.sel = ''; $('ab-who').textContent = R.grade + '年　コード ' + fmtCode(S.code);
     if (IMG_FOR !== S.code) { IMGS = null; IMGC = {}; IMGO = []; IMG_FOR = S.code; renderImgNote(); loadImgList(); }
+    if (SV_FOR !== S.code) { SV = null; SV_ANS = {}; SV_I = 0; SV_FOR = S.code; loadSv(); }
     SEG_NOW = ''; DM_PREV = ''; FX_SIG = ''; FX_RSIG = '';
     prefetchQText();
     renderScore(); renderStats(); show('scr-result'); setSeg('score'); renderUpd();
@@ -2002,6 +2081,146 @@ function resCachePut(code, r){ try { localStorage.setItem('tk_res', JSON.stringi
 function resCacheClear(){ try { localStorage.removeItem('tk_res'); localStorage.removeItem('tk_qt'); } catch(e){} }
 function resSig(r){ var o = {}; for (var k in r) if (k !== 'now') o[k] = r[k]; return JSON.stringify(o); }
 // 裏で取ってきた最新の結果に差し替える（絞り込みや開いている画面はそのまま）
+// ---------- アンケート（来年の改善のため・匿名） ----------
+// 結果画面を30秒ほど見たとき、または2回目以降に開いたときにお願いを出す。答えるまで毎回出す（1回の表示につき1度）
+var SV = null, SV_FOR = '', SV_T = 0, SV_ASKED = false, SV_ANS = {}, SV_I = 0, SV_BUSY = false;
+function svLocalDone(){ try { return (localStorage.getItem('tk_svd') || '').split(',').indexOf(S.code) >= 0; } catch(e){ return false; } }
+function svSetLocalDone(){ try { var a = (localStorage.getItem('tk_svd') || '').split(',').filter(Boolean); if (a.indexOf(S.code) < 0) a.push(S.code); localStorage.setItem('tk_svd', a.slice(-5).join(',')); } catch(e){} }
+function svOpen(){ return !!(SV && SV.on && !SV.done && SV.q); }
+function loadSv(){
+  if (!S.code) return;
+  var code = S.code;
+  call('apiSvState', [S.code, S.row], function(r){
+    if (code !== S.code) return;
+    SV = r || { on: false };
+    if (SV.done) svSetLocalDone();
+    svRenderEntry();
+    if (svOpen()) svSchedule();
+  }, function(){});
+}
+function svSchedule(){
+  if (SV_ASKED) return;
+  var n = 1;
+  try { var o = JSON.parse(localStorage.getItem('tk_svn') || '{}'); n = (o.c === S.code ? (o.n || 0) : 0) + 1; localStorage.setItem('tk_svn', JSON.stringify({ c: S.code, n: n })); } catch(e){}
+  clearTimeout(SV_T);
+  SV_T = setTimeout(svTryAsk, n >= 2 ? 2500 : 30000);
+}
+function svBusyScreen(){
+  if ($('scr-result').hidden || document.hidden) return true;
+  var ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return true; // 検討依頼などを書いている途中は出さない
+  return ['svbox', 'sharebox', 'devbox', 'fsheet', 'mmenu', 'reqhow', 'imgv'].some(function(id){ var e = $(id); return e && !e.hidden; }) || document.body.classList.contains('printing');
+}
+function svTryAsk(){
+  if (!svOpen() || SV_ASKED) return;
+  if (svBusyScreen()) { SV_T = setTimeout(svTryAsk, 5000); return; }
+  SV_ASKED = true; $('svpop').hidden = false;
+}
+function svCtaHtml(){
+  if (!svOpen()) return '';
+  return '<div class="svcta" id="svcta"><div class="svc-t"><b>アンケートにご協力ください</b><span>来年に向けて、このサイトをもっと使いやすくするために。9問・約2分・匿名です。</span></div><button data-svgo="1">回答する</button></div>';
+}
+function svRenderEntry(){
+  $('mm-sv').hidden = !svOpen();
+  var cur = $('svcta');
+  if (!svOpen()) { if (cur) cur.parentNode.removeChild(cur); return; }
+  if (!cur && R && !$('res-score').hidden) {
+    var at = document.querySelector('#res-score .csvbox');
+    if (at) at.insertAdjacentHTML('beforebegin', svCtaHtml());
+  }
+}
+function svDev(){ if (MOB.matches) return 'スマホ'; return (navigator.maxTouchPoints > 1 || /iPad|Android/i.test(navigator.userAgent)) && !mq('(min-width:1200px)').matches ? 'タブレット' : 'PC'; }
+function svVal(q){ var v = SV_ANS[q.id]; return q.type === 'multi' ? (v || []) : v; }
+function svFilled(q){ var v = svVal(q); return q.type === 'multi' ? v.length > 0 : (q.type === 'text' ? !!String(v || '').trim() : v != null && v !== ''); }
+function svStart(){
+  if (!svOpen()) return;
+  $('svpop').hidden = true; clearTimeout(SV_T); SV_ASKED = true;
+  $('svbox').hidden = false; document.documentElement.style.overflow = 'hidden';
+  svShow(SV_I || 0, false);
+}
+function svClose(){ $('svbox').hidden = true; document.documentElement.style.overflow = ''; }
+function svShow(i, back){
+  var qs = SV.q, q = qs[i]; SV_I = i;
+  $('sv-pi').style.width = (i / qs.length * 100) + '%';
+  $('sv-pn').textContent = (i + 1) + ' / ' + qs.length;
+  $('sv-foot').hidden = false;
+  var h = '<div class="sv-q' + (back ? ' back' : '') + '"><span class="sv-tag' + (q.req ? '' : ' opt') + '">' + (q.req ? '必須' : '任意') + '</span><p class="sv-qt">' + esc(q.t) + '</p>';
+  var v = svVal(q);
+  if (q.type === 'scale') {
+    h += '<div class="sv-scale">';
+    for (var k = 1; k <= q.n; k++) h += '<button data-svs="' + k + '"' + (v === k ? ' class="on"' : '') + ' aria-label="' + k + '">' + k + '</button>';
+    h += '</div><div class="sv-ends"><span>' + esc(q.lo) + '</span><span>' + esc(q.hi) + '</span></div>';
+  } else if (q.type === 'single' || q.type === 'multi') {
+    if (q.type === 'multi') h += '<p class="sv-hint">いくつでも選べます</p>';
+    h += '<div class="sv-opts' + (q.type === 'multi' ? ' chips' : '') + '">' + q.opts.map(function(o){
+      var on = q.type === 'multi' ? v.indexOf(o) >= 0 : v === o;
+      return '<button class="sv-o' + (on ? ' on' : '') + '" data-svo="' + esc(o) + '">' + esc(o) + '</button>';
+    }).join('') + '</div>';
+    if (q.other) h += '<div class="sv-other"><textarea id="sv-ot" maxlength="1000" placeholder="' + esc(q.other) + '">' + esc(SV_ANS[q.id + 't'] || '') + '</textarea></div>';
+  } else {
+    h += '<p class="sv-hint">空欄のまま次へ進めます</p><textarea id="sv-ta" maxlength="1000" placeholder="' + esc(q.ph || '') + '">' + esc(v || '') + '</textarea>';
+  }
+  $('sv-stage').innerHTML = h + '</div>';
+  $('sv-stage').scrollTop = 0;
+  svFoot();
+}
+function svFoot(){
+  var q = SV.q[SV_I], last = SV_I === SV.q.length - 1, ok = !q.req || svFilled(q);
+  $('sv-back').style.visibility = SV_I ? '' : 'hidden';
+  $('sv-next').disabled = !ok;
+  $('sv-next').textContent = last ? '送信する' : (!q.req && !svFilled(q) && !(q.other && String(SV_ANS[q.id + 't'] || '').trim()) ? 'スキップ' : '次へ');
+}
+function svNext(){
+  var q = SV.q[SV_I];
+  if (q.req && !svFilled(q)) return;
+  if (SV_I < SV.q.length - 1) { svShow(SV_I + 1, false); return; }
+  if (SV_BUSY) return; SV_BUSY = true;
+  var b = $('sv-next'); b.classList.add('fx-busy');
+  call('apiSurvey', [S.code, S.row, SV_ANS, svDev()], function(){
+    SV_BUSY = false; b.classList.remove('fx-busy');
+    SV.done = true; svSetLocalDone(); svRenderEntry(); clearTimeout(SV_T);
+    $('sv-pi').style.width = '100%'; $('sv-pn').textContent = '';
+    $('sv-foot').hidden = true;
+    $('sv-stage').innerHTML = '<div class="sv-done"><svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="45" stroke="#0066ff" stroke-width="6"/><path d="M30 52l13 13 27-28" stroke="#0066ff" stroke-width="7"/></svg>' +
+      '<h3>ありがとうございました！</h3><p>いただいた声は、来年の委員会に引き継いで<br>サイトづくりに使わせていただきます。</p><button class="btn pri" id="sv-fin">閉じる</button></div>';
+  }, function(e){ SV_BUSY = false; b.classList.remove('fx-busy'); toast(errMsg(e)); });
+}
+$('svpop-go').onclick = svStart;
+$('svpop-later').onclick = function(){ $('svpop').hidden = true; };
+$('svpop').addEventListener('click', function(e){ if (e.target === this) this.hidden = true; });
+$('mm-sv').onclick = function(){ setTimeout(svStart, 60); };
+$('sv-x').onclick = svClose;
+$('svbox').addEventListener('click', function(e){
+  var t = e.target;
+  if (t === this) { svClose(); return; }
+  if (t.id === 'sv-fin') { svClose(); return; }
+  var q = SV && SV.q && SV.q[SV_I]; if (!q) return;
+  var sb = t.closest('[data-svs]');
+  if (sb) { SV_ANS[q.id] = Number(sb.getAttribute('data-svs')); Array.prototype.forEach.call(document.querySelectorAll('#sv-stage [data-svs]'), function(x){ x.classList.toggle('on', x === sb); }); svFoot(); setTimeout(function(){ if (SV_I === SV.q.indexOf(q)) svNext(); }, 320); return; }
+  var ob = t.closest('[data-svo]');
+  if (ob) {
+    var o = ob.getAttribute('data-svo');
+    if (q.type === 'single') {
+      SV_ANS[q.id] = o; Array.prototype.forEach.call(document.querySelectorAll('#sv-stage [data-svo]'), function(x){ x.classList.toggle('on', x === ob); }); svFoot();
+      setTimeout(function(){ if (SV_I === SV.q.indexOf(q)) svNext(); }, 320);
+    } else {
+      var arr = (SV_ANS[q.id] || []).slice(), i = arr.indexOf(o);
+      if (i >= 0) arr.splice(i, 1); else { arr.push(o); if (o === '特になし') arr = ['特になし']; else arr = arr.filter(function(x){ return x !== '特になし'; }); }
+      SV_ANS[q.id] = arr;
+      Array.prototype.forEach.call(document.querySelectorAll('#sv-stage [data-svo]'), function(x){ x.classList.toggle('on', arr.indexOf(x.getAttribute('data-svo')) >= 0); });
+      svFoot();
+    }
+  }
+});
+$('svbox').addEventListener('input', function(e){
+  var q = SV && SV.q && SV.q[SV_I]; if (!q) return;
+  if (e.target.id === 'sv-ta') SV_ANS[q.id] = e.target.value;
+  if (e.target.id === 'sv-ot') SV_ANS[q.id + 't'] = e.target.value;
+  svFoot();
+});
+$('sv-next').onclick = svNext;
+$('sv-back').onclick = function(){ if (SV_I > 0) svShow(SV_I - 1, true); };
+document.addEventListener('click', function(e){ if (e.target && e.target.closest && e.target.closest('[data-svgo]')) svStart(); });
+
 // ---------- 問題の画像 ----------
 // 画像は運営のドライブから1枚ずつ受け取り、透かしを重ねた絵（canvas）にして見せる。
 // 端末（localStorage など）には残さず、このページを閉じれば消える
@@ -2228,7 +2447,7 @@ $('reqhow').addEventListener('click', function(e){ if (e.target === this) this.h
   $('fs-h').addEventListener('touchmove', function(e){ if (y0 === null) return; var dy = Math.max(0, e.touches[0].clientY - y0); box.style.transform = 'translateY(' + dy + 'px)'; }, { passive: true });
   $('fs-h').addEventListener('touchend', function(e){ if (y0 === null) return; var dy = e.changedTouches[0].clientY - y0; y0 = null; box.style.transition = ''; if (dy > 90) mSheet(false); else box.style.transform = ''; });
 })();
-document.addEventListener('keydown', function(e){ if (e.key !== 'Escape') return; if (!$('fsheet').hidden) mSheet(false); else if (!$('mmenu').hidden) mMenu(false); else if ($('mtop').classList.contains('sing')) mSearch(false); });
+document.addEventListener('keydown', function(e){ if (e.key !== 'Escape') return; if (!$('svbox').hidden) { svClose(); return; } if (!$('svpop').hidden) { $('svpop').hidden = true; return; } if (!$('fsheet').hidden) mSheet(false); else if (!$('mmenu').hidden) mMenu(false); else if ($('mtop').classList.contains('sing')) mSearch(false); });
 onMq(MOB, function(){ syncMob(); syncShareBar(); });
 
 function syncMd(){ $('scr-result').classList.toggle('md', DESK.matches && $('res-score').hidden); }
@@ -2645,7 +2864,7 @@ function renderScore(){
   if (notes.length) h += '<div class="statnote" style="margin-top:10px">' + notes.map(esc).join('<br>') + '</div>';
   h += '</div><div class="sc-r"><p class="h3">成績分布</p><div id="d-body"></div>';
   if (isOpen('all') || isOpen(g)) h += '<p class="mut xs">平均・分布は「入力を終了した人」のデータです。だれかが入力を終えるたびに、すぐ反映されます。</p>';
-  h += '</div></div>' + deptStatsHtml() + csvPanelHtml() +
+  h += '</div></div>' + deptStatsHtml() + svCtaHtml() + csvPanelHtml() +
     '<div class="devcard"><div><b>ほかの端末でも見る</b><span>PC・iPadなどで開くためのQRコードとリンク</span></div><button class="btn sec" data-dev="1">QR・リンクを表示</button></div>';
   $('res-score').innerHTML = h;
   Array.prototype.forEach.call(document.querySelectorAll('#outbox [data-csv]'), function(c){ var k = c.getAttribute('data-csv'); if (OUTSEL && k in OUTSEL) c.checked = OUTSEL[k]; });
