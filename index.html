@@ -8,7 +8,7 @@
 /* Apps Script の google.script.run と同じ使い方で、Googleのログイン情報を送らずにサーバーを呼ぶ */
 (function(){
   var API = 'https://script.google.com/macros/s/AKfycbzzpBwhhcDJEOE5SQlvWHwvWYNgrU4xGrNJO8j5JXHPBsKbpBHimZibp3KoFDRKnU-t/exec';
-  var NAMES = ['apiStart','apiPing','apiLoad','apiSave','apiFinalize','apiResult','apiQText','apiQTextAll','apiRequest','apiReqList', 'apiReqAll','apiImgList','apiImg','apiSvState','apiSurvey'];
+  var NAMES = ['apiStart','apiPing','apiLoad','apiSave','apiFinalize','apiResult','apiQText','apiQTextAll','apiRequest','apiReqList', 'apiReqAll','apiImgList','apiImg','apiSvState','apiSurvey','apiSvEvt'];
   function runner(ok, ng){
     var r = {
       withSuccessHandler: function(h){ return runner(h, ng); },
@@ -627,7 +627,8 @@ button.reqcnt{cursor:pointer}
 #printarea .pexc{margin-top:1.5mm;display:grid;grid-template-columns:4mm 1fr;gap:0.6mm 1.5mm;font-size:8.8pt}
 #printarea .pexc b.ok{color:#1e7e34}
 /* レイアウトA：ノート（右にメモ欄） */
-#printarea .pl-note .pq{display:grid;grid-template-columns:minmax(0,1fr) 44mm;gap:4mm;border:0;border-bottom:0.3mm solid #d0d0cc;border-radius:0;padding:0 0 4mm;margin:0 0 4mm}
+#printarea .pl-note .pq{display:block;border:0;border-bottom:0.3mm solid #d0d0cc;border-radius:0;padding:0 0 4mm;margin:0 0 4mm}
+#printarea .pl-note .pqg{display:grid;grid-template-columns:minmax(0,1fr) 44mm;gap:4mm}
 #printarea .pl-note .pmemo{border:0.3mm solid #ebebe9;border-radius:2.5mm;background-color:#fafaf8;background-image:radial-gradient(#c8c8c2 0.35mm,transparent 0.45mm);background-size:4.2mm 4.2mm;font-size:8pt;color:#737368;padding:1.5mm 2.5mm;min-height:30mm}
 #printarea .pl-note .pch{display:grid;grid-template-columns:4mm minmax(0,1fr) 24mm;gap:2mm;align-items:start;padding:1mm 2mm;border-radius:1.5mm;margin:0.6mm 0}
 #printarea .pl-note .pch.ok{background:#e1f7b2;color:#2a2a2a}
@@ -640,7 +641,7 @@ button.reqcnt{cursor:pointer}
 /* レイアウトB：2段組（たくさん載せる） */
 #printarea .pl-two{column-count:2;column-gap:6mm;column-rule:0.3mm solid #ebebe9;font-size:9pt;line-height:1.5}
 #printarea .pl-two h2.psec{column-span:all}
-#printarea .pl-two .pq{display:inline-block;width:100%;border:0;border-bottom:0.3mm solid #ebebe9;border-radius:0;padding:0 0 2.5mm;margin:0 0 2.5mm}
+#printarea .pl-two .pq{display:block;width:100%;border:0;border-bottom:0.3mm solid #ebebe9;border-radius:0;padding:0 0 2.5mm;margin:0 0 2.5mm;-webkit-column-break-inside:avoid;break-inside:avoid-column}
 #printarea .pl-two .pmemo{display:none}
 #printarea .pl-two .pqh{font-size:9pt;margin-bottom:0.8mm}
 #printarea .pl-two .pqh b{font-size:10.5pt}
@@ -650,7 +651,11 @@ button.reqcnt{cursor:pointer}
 #printarea .pl-two .pexp{font-size:8.5pt;padding:1.5mm 2mm}
 #printarea h1{font-size:15pt;margin:0 0 2mm}
 #printarea .pmeta{font-size:9pt;color:#555;margin:0 0 5mm}
-#printarea .pq{border:0.3mm solid #bbb;border-radius:2mm;padding:3mm 4mm;margin:0 0 3.5mm;break-inside:avoid;page-break-inside:avoid}
+#printarea .pq{border:0.3mm solid #bbb;border-radius:2mm;padding:3mm 4mm;margin:0 0 3.5mm;break-inside:avoid;page-break-inside:avoid;-webkit-column-break-inside:avoid}
+#printarea .pl-two .pq{break-inside:avoid;page-break-inside:avoid}
+#printarea h2.psec{break-after:avoid;page-break-after:avoid}
+#printarea .pqh,#printarea .ptxt{break-after:avoid;page-break-after:avoid}
+#printarea .pch,#printarea .pans,#printarea .pexp,#printarea .pexc>*{break-inside:avoid;page-break-inside:avoid}
 #printarea .pqh{display:flex;gap:4mm;align-items:baseline;font-size:10pt;margin-bottom:1.5mm}
 #printarea .pqh b{font-size:12pt}
 #printarea .pqh .x{color:#df2020;font-weight:600}
@@ -2103,7 +2108,16 @@ function resSig(r){ var o = {}; for (var k in r) if (k !== 'now') o[k] = r[k]; r
 // 裏で取ってきた最新の結果に差し替える（絞り込みや開いている画面はそのまま）
 // ---------- アンケート（来年の改善のため・匿名） ----------
 // 結果画面を30秒ほど見たとき、または2回目以降に開いたときにお願いを出す。答えるまで毎回出す（1回の表示につき1度）
-var SV = null, SV_FOR = '', SV_T = 0, SV_ASKED = false, SV_ANS = {}, SV_I = 0, SV_BUSY = false;
+var SV = null, SV_FOR = '', SV_T = 0, SV_ASKED = false, SV_ANS = {}, SV_I = 0, SV_BUSY = false, SV_SRC = '';
+var SV_SRCN = { popup: 'お願い（ポップアップ）', cta: '成績タブの下', menu: 'メニュー' };
+// この端末で、このコードに「お願いを出した回数」「あとでを押した回数」を数える（回答と一緒に送る。誰かは残さない）
+function svCnt(field, add){
+  var o = {}; try { o = JSON.parse(localStorage.getItem('tk_svn') || '{}'); } catch(e){}
+  if (o.c !== S.code) o = { c: S.code, n: 0, ask: 0, later: 0 };
+  if (add) { o[field] = (o[field] || 0) + add; try { localStorage.setItem('tk_svn', JSON.stringify(o)); } catch(e){} }
+  return o[field] || 0;
+}
+function svEvt(kind){ try { call('apiSvEvt', [kind], function(){}, function(){}, true); } catch(e){} }
 function svLocalDone(){ try { return (localStorage.getItem('tk_svd') || '').split(',').indexOf(S.code) >= 0; } catch(e){ return false; } }
 function svSetLocalDone(){ try { var a = (localStorage.getItem('tk_svd') || '').split(',').filter(Boolean); if (a.indexOf(S.code) < 0) a.push(S.code); localStorage.setItem('tk_svd', a.slice(-5).join(',')); } catch(e){} }
 function svOpen(){ return !!(SV && SV.on && !SV.done && SV.q); }
@@ -2120,8 +2134,7 @@ function loadSv(){
 }
 function svSchedule(){
   if (SV_ASKED) return;
-  var n = 1;
-  try { var o = JSON.parse(localStorage.getItem('tk_svn') || '{}'); n = (o.c === S.code ? (o.n || 0) : 0) + 1; localStorage.setItem('tk_svn', JSON.stringify({ c: S.code, n: n })); } catch(e){}
+  var n = svCnt('n', 1);
   clearTimeout(SV_T);
   SV_T = setTimeout(svTryAsk, n >= 2 ? 2500 : 30000);
 }
@@ -2134,7 +2147,9 @@ function svTryAsk(){
   if (!svOpen() || SV_ASKED) return;
   if (svBusyScreen()) { SV_T = setTimeout(svTryAsk, 5000); return; }
   SV_ASKED = true; $('svpop').hidden = false;
+  svCnt('ask', 1); svEvt('お願いを表示');
 }
+function svLater(){ if ($('svpop').hidden) return; $('svpop').hidden = true; svCnt('later', 1); svEvt('あとで'); }
 function svCtaHtml(){
   if (!svOpen()) return '';
   return '<div class="svcta" id="svcta"><div class="svc-t"><b>アンケートにご協力ください</b><span>来年に向けて、このサイトをもっと使いやすくするために。9問・約2分・匿名です。</span></div><button data-svgo="1">回答する</button></div>';
@@ -2151,13 +2166,19 @@ function svRenderEntry(){
 function svDev(){ if (MOB.matches) return 'スマホ'; return (navigator.maxTouchPoints > 1 || /iPad|Android/i.test(navigator.userAgent)) && !mq('(min-width:1200px)').matches ? 'タブレット' : 'PC'; }
 function svVal(q){ var v = SV_ANS[q.id]; return q.type === 'multi' ? (v || []) : v; }
 function svFilled(q){ var v = svVal(q); return q.type === 'multi' ? v.length > 0 : (q.type === 'text' ? !!String(v || '').trim() : v != null && v !== ''); }
-function svStart(){
+function svStart(src){
   if (!svOpen()) return;
+  SV_SRC = src || 'cta';
+  svEvt({ popup: '開いた（お願いから）', cta: '開いた（成績タブから）', menu: '開いた（メニューから）' }[SV_SRC] || '開いた（成績タブから）');
   $('svpop').hidden = true; clearTimeout(SV_T); SV_ASKED = true;
   $('svbox').hidden = false; document.documentElement.style.overflow = 'hidden';
   svShow(SV_I || 0, false);
 }
-function svClose(){ $('svbox').hidden = true; document.documentElement.style.overflow = ''; }
+function svClose(){
+  if ($('svbox').hidden) return;
+  $('svbox').hidden = true; document.documentElement.style.overflow = '';
+  if (SV && !SV.done) svEvt('途中で閉じた');
+}
 function svShow(i, back){
   var qs = SV.q, q = qs[i]; SV_I = i;
   $('sv-pi').style.width = (i / qs.length * 100) + '%';
@@ -2195,7 +2216,7 @@ function svNext(){
   if (SV_I < SV.q.length - 1) { svShow(SV_I + 1, false); return; }
   if (SV_BUSY) return; SV_BUSY = true;
   var b = $('sv-next'); b.classList.add('fx-busy');
-  call('apiSurvey', [S.code, S.row, SV_ANS, svDev()], function(){
+  call('apiSurvey', [S.code, S.row, SV_ANS, svDev(), { src: SV_SRCN[SV_SRC] || '', ask: svCnt('ask'), later: svCnt('later') }], function(){
     SV_BUSY = false; b.classList.remove('fx-busy');
     SV.done = true; svSetLocalDone(); svRenderEntry(); clearTimeout(SV_T);
     $('sv-pi').style.width = '100%'; $('sv-pn').textContent = '';
@@ -2204,10 +2225,10 @@ function svNext(){
       '<h3>ありがとうございました！</h3><p>いただいた声は、来年の委員会に引き継いで<br>サイトづくりに使わせていただきます。</p><button class="btn pri" id="sv-fin">閉じる</button></div>';
   }, function(e){ SV_BUSY = false; b.classList.remove('fx-busy'); toast(errMsg(e)); });
 }
-$('svpop-go').onclick = svStart;
-$('svpop-later').onclick = function(){ $('svpop').hidden = true; };
-$('svpop').addEventListener('click', function(e){ if (e.target === this) this.hidden = true; });
-$('mm-sv').onclick = function(){ setTimeout(svStart, 60); };
+$('svpop-go').onclick = function(){ svStart('popup'); };
+$('svpop-later').onclick = svLater;
+$('svpop').addEventListener('click', function(e){ if (e.target === this) svLater(); });
+$('mm-sv').onclick = function(){ setTimeout(function(){ svStart('menu'); }, 60); };
 $('sv-x').onclick = svClose;
 $('svbox').addEventListener('click', function(e){
   var t = e.target;
@@ -2239,7 +2260,7 @@ $('svbox').addEventListener('input', function(e){
 });
 $('sv-next').onclick = svNext;
 $('sv-back').onclick = function(){ if (SV_I > 0) svShow(SV_I - 1, true); };
-document.addEventListener('click', function(e){ if (e.target && e.target.closest && e.target.closest('[data-svgo]')) svStart(); });
+document.addEventListener('click', function(e){ if (e.target && e.target.closest && e.target.closest('[data-svgo]')) svStart('cta'); });
 
 // ---------- 問題の画像 ----------
 // 画像は運営のドライブから1枚ずつ受け取り、透かしを重ねた絵（canvas）にして見せる。
@@ -2467,7 +2488,7 @@ $('reqhow').addEventListener('click', function(e){ if (e.target === this) this.h
   $('fs-h').addEventListener('touchmove', function(e){ if (y0 === null) return; var dy = Math.max(0, e.touches[0].clientY - y0); box.style.transform = 'translateY(' + dy + 'px)'; }, { passive: true });
   $('fs-h').addEventListener('touchend', function(e){ if (y0 === null) return; var dy = e.changedTouches[0].clientY - y0; y0 = null; box.style.transition = ''; if (dy > 90) mSheet(false); else box.style.transform = ''; });
 })();
-document.addEventListener('keydown', function(e){ if (e.key !== 'Escape') return; if (!$('svbox').hidden) { svClose(); return; } if (!$('svpop').hidden) { $('svpop').hidden = true; return; } if (!$('fsheet').hidden) mSheet(false); else if (!$('mmenu').hidden) mMenu(false); else if ($('mtop').classList.contains('sing')) mSearch(false); });
+document.addEventListener('keydown', function(e){ if (e.key !== 'Escape') return; if (!$('svbox').hidden) { svClose(); return; } if (!$('svpop').hidden) { svLater(); return; } if (!$('fsheet').hidden) mSheet(false); else if (!$('mmenu').hidden) mMenu(false); else if ($('mtop').classList.contains('sing')) mSearch(false); });
 onMq(MOB, function(){ syncMob(); syncShareBar(); });
 
 function syncMd(){ $('scr-result').classList.toggle('md', DESK.matches && $('res-score').hidden); }
@@ -2684,7 +2705,7 @@ function buildPrint(rowSel, colSel){
     if (x.sec && x.sec !== sec) { sec = x.sec; h += '<h2 class="psec">' + esc(sec) + '</h2>'; }
     var inf = (R.info[b] || [])[i] || {}, qts = Array.isArray(QT[b]) ? QT[b] : [], qt = qts[i] || null, key = (inf.ans || '').replace(/[^a-e]/g, '');
     var c = grp && R.stats[grp] ? R.stats[grp][b][i] : null, ex = colSel.exp && qt && qt.e ? expParse(qt.e) : null, perCh = ex && ex.n >= 2;
-    h += '<div class="pq" id="pq-' + no + '"><div class="pqm"><div class="pqh"><b>' + no + '</b>' + (colSel.ox ? (ok === true ? '<span class="o">○</span>' : ok === false ? '<span class="x">×</span>' : '') : '') +
+    h += '<div class="pq" id="pq-' + no + '">' + (note ? '<div class="pqg">' : '') + '<div class="pqm"><div class="pqh"><b>' + no + '</b>' + (colSel.ox ? (ok === true ? '<span class="o">○</span>' : ok === false ? '<span class="x">×</span>' : '') : '') +
       '<span class="pth">' + esc(((inf.g || []).join('・') + (inf.k ? '　' + inf.k : '')).replace(/^　/, '')) + '</span>' +
       (c && c[0] && key && !inf.mode ? '<span class="pth" style="margin-left:auto">正答率 ' + pct(c[6], c[0]) + '%</span>' : '') + '</div>';
     if (qt && qt.s) h += '<div class="ptxt">' + esc(qt.s.replace(/[ \t　]*(［写真あり］|\[写真あり\])[ \t　]*/g, '（写真あり）')) + '</div>';
@@ -2702,7 +2723,7 @@ function buildPrint(rowSel, colSel){
     if (colSel.mine) ans.push('あなた：' + (my ? my.split('').join(',') : '未回答'));
     if (ans.length) h += '<div class="pans">' + ans.join('　') + '</div>';
     if (ex && (!perCh || ex.sum)) h += '<div class="pexp">' + (perCh ? '<div class="pexs">' + esc(ex.sum) + '</div>' : esc(qt.e)) + '</div>';
-    h += '</div>' + (note ? '<div class="pmemo">メモ</div>' : '') + '</div>';
+    h += '</div>' + (note ? '<div class="pmemo">メモ</div></div>' : '') + '</div>';
   });
   return { html: h + '</div>', n: items.length };
 }
