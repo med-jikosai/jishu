@@ -123,8 +123,28 @@ table.avg td.me small{font-weight:600}
 .qbbtn b{background:var(--pri);color:#fff;border-radius:999px;padding:1px 7px;font-size:10.5px;letter-spacing:.04em}
 .qbbtn span{font-size:12px}
 a.qb{color:var(--pri);font-weight:600;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
-.hist{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1.5px solid #d0d0cc;margin-top:6px}
-.hist i{flex:1;background:#d0d0cc;border-radius:2px 2px 0 0;min-height:1px}
+.hchart{display:grid;grid-template-columns:32px 1fr;grid-template-rows:130px 20px;column-gap:6px;margin-top:8px;position:relative}
+.hy{grid-column:1;grid-row:1;position:relative;font-size:10.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.hy span{position:absolute;right:0;transform:translateY(50%);line-height:1}
+.hy small{font-size:9.5px;margin-left:1px}
+.hchart{margin-top:14px}
+.hplot{grid-column:2;grid-row:1;position:relative;border-bottom:1.5px solid #b9b9b2}
+.hgrid b{position:absolute;left:0;right:0;border-top:1px dashed #e4e4e0}
+.hist{position:absolute;inset:0;display:flex;align-items:flex-end;gap:2px}
+.hist i{flex:1;background:#d0d0cc;border-radius:2px 2px 0 0;min-height:1px;cursor:pointer;position:relative}
+.hist i[data-hn="0"]{min-height:0}
+.hist i.sel{outline:2px solid #2a2a2a;outline-offset:1px}
+.havg{position:absolute;top:-4px;bottom:0;width:0;border-left:2px dashed #2a2a2a;pointer-events:none}
+.hx{grid-column:2;grid-row:2;position:relative;font-size:10.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.hx span{position:absolute;top:4px;transform:translateX(-50%);white-space:nowrap}
+.hx span:first-child{transform:none}
+.hx .hmax{transform:translateX(-100%);color:#2a2a2a;font-weight:700}
+.hx .hmax::after{content:"点"}
+.hk{display:inline-block;margin-right:5px;vertical-align:1px}
+.hk.av{width:0;height:11px;border-left:2px dashed #2a2a2a;vertical-align:-1px}
+.hk.me{width:10px;height:10px;border-radius:2px;background:var(--brand,#0066ff)}
+.hinfo{margin:6px 0 0;font-size:12.5px;color:#55554d;min-height:1.4em}
+.hinfo b{color:#2a2a2a;font-variant-numeric:tabular-nums}
 .hist i.me{background:var(--me)}
 .haxis{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-top:3px;font-variant-numeric:tabular-nums}
 .hstat{display:flex;gap:14px;font-size:13px;margin:8px 0 4px;flex-wrap:wrap}
@@ -351,7 +371,7 @@ table.rt th.mine,table.rt td.mine{background:#e5f0ff}
   .sc-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:16px}
   .sc-l,.sc-r{background:#fff;border:1px solid #ebebe9;border-radius:16px;padding:18px 20px}
   .sc-l table.rt{margin-bottom:0;font-size:15px}
-  .sc-r .hist{height:150px}
+  .sc-r .hchart{grid-template-rows:150px 20px}
   #res-score .csvbox{background:#fff;border:1px solid #ebebe9;border-radius:16px;padding:18px 20px}
   #res-score .csvbox .fmtsel{max-width:360px}
   #res-score .csvbox .csvgrid{grid-template-columns:repeat(4,minmax(0,1fr));max-width:760px}
@@ -2905,22 +2925,47 @@ $('res-score').addEventListener('click', function(e){
   if (fQ) { fQ = ''; $('f-q').value = ''; $('f-qx').hidden = true; }
   setSeg('stats');
 });
-// 分布：横軸は「いちばん低い点」付近から満点まで（0からにしない）
+// 分布：横軸は「いちばん低い点」付近から満点まで（0からにしない）。きりのいい刻みで、最後の棒は満点で終わる
 var DM = 'total', DM_PREV = '';
-function histHtml(arr, max, mine, title, lo){
+function histHtml(arr, max, mine, title, ax){
   if (arr === null) return '<p class="dcap">' + title + '</p><p class="mut sm">統計の公開前です</p>';
   if (!arr || !arr.length) return '<p class="dcap">' + title + '</p><p class="mut sm">まだデータがありません</p>';
-  var w = Math.max(1, Math.ceil((max - lo) / 20)), nb = Math.max(1, Math.ceil((max - lo + 1) / w)), bins = [];
+  var lo = ax.lo, st = ax.step, nb = ax.nb, bins = [];
   for (var i = 0; i < nb; i++) bins.push(0);
-  var bi = function(v){ return Math.max(0, Math.min(nb - 1, Math.floor((v - lo) / w))); };
+  var bi = function(v){ return Math.max(0, Math.min(nb - 1, Math.floor((v - lo) / st))); };
   arr.forEach(function(v){ bins[bi(v)]++; });
-  var top = Math.max.apply(null, bins) || 1, myBin = bi(mine);
-  var avg = arr.reduce(function(a, b){ return a + b; }, 0) / arr.length;
-  var h = '<p class="dcap">' + title + '<span class="mut" style="font-weight:600;font-size:12px">　' + arr.length + '人</span></p>';
-  h += '<div class="hstat"><span>平均 <b>' + avg.toFixed(1) + '</b>点</span><span class="hme">あなた <b>' + mine + '</b>点</span></div>';
-  h += '<div class="hist" role="img" aria-label="' + title + 'の分布">' + bins.map(function(c, i){ return '<i' + (i === myBin ? ' class="me"' : '') + ' style="height:' + (c / top * 100).toFixed(1) + '%"></i>'; }).join('') + '</div>';
-  h += '<div class="haxis"><span>' + lo + '</span><span>' + Math.round((lo + max) / 2) + '</span><span>' + max + '点（満点）</span></div>';
+  var top = Math.max.apply(null, bins) || 1;
+  var ys = [1, 2, 5, 10, 20, 50, 100, 200].filter(function(x){ return top / x <= 4; })[0] || 500, ymax = Math.ceil(top / ys) * ys;
+  var rng = function(k){ var a = lo + k * st, b = k === nb - 1 ? max : a + st - 1; return a === b ? a + '点' : a + '〜' + b + '点'; };
+  // 点数 → 横の位置（％）。最後の棒は満点までなので、幅が違うことがある
+  var xp = function(v){ var k = bi(v), a = lo + k * st, w = (k === nb - 1 ? max + 1 : a + st) - a; return (k + Math.max(0, Math.min(1, (v - a) / w))) / nb * 100; };
+  var avg = arr.reduce(function(a, b){ return a + b; }, 0) / arr.length, myBin = bi(mine);
+  var h = '<div class="hblk"><p class="dcap">' + title + '<span class="mut" style="font-weight:600;font-size:12px">　' + arr.length + '人</span></p>';
+  h += '<div class="hstat"><span><i class="hk av"></i>平均 <b>' + avg.toFixed(1) + '</b>点</span><span class="hme"><i class="hk me"></i>あなた <b>' + mine + '</b>点</span></div>';
+  h += '<div class="hchart"><div class="hy" aria-hidden="true">';
+  for (var y = 0; y <= ymax; y += ys) h += '<span style="bottom:' + (y / ymax * 100) + '%">' + y + (y === ymax ? '<small>人</small>' : '') + '</span>';
+  h += '</div><div class="hplot"><div class="hgrid" aria-hidden="true">';
+  for (var y2 = ys; y2 <= ymax; y2 += ys) h += '<b style="bottom:' + (y2 / ymax * 100) + '%"></b>';
+  h += '</div><div class="hist" role="img" aria-label="' + title + 'の分布。1本は' + st + '点ごと">' + bins.map(function(c, k){
+    return '<i data-hr="' + rng(k) + '" data-hn="' + c + '"' + (k === myBin ? ' class="me"' : '') + ' style="height:' + (c / ymax * 100).toFixed(1) + '%"></i>';
+  }).join('') + '</div><div class="havg" style="left:' + xp(avg).toFixed(2) + '%" aria-hidden="true"></div></div>';
+  h += '<div class="hx" aria-hidden="true">';
+  var every = Math.max(1, Math.ceil(nb / 5));
+  for (var k = 0; k < nb; k += every) { if (nb - k < every * 0.7 && k) break; h += '<span style="left:' + (k / nb * 100) + '%">' + (lo + k * st) + '</span>'; }
+  h += '<span class="hmax" style="left:100%">' + max + '</span></div></div>';
+  h += '<p class="hinfo">あなたのいる棒：<b>' + rng(myBin) + '</b>　' + bins[myBin] + '人</p></div>';
   return h;
+}
+/** 横軸の刻み：棒が30本以下になるいちばん細かい、きりのいい幅。左端は低い点に合わせる */
+function histAxis(vals, max){
+  var mn = Math.min.apply(null, vals), cand = [1, 2, 5, 10, 20, 25, 50, 100];
+  for (var i = 0; i < cand.length; i++) {
+    var st = cand[i], lo = Math.max(0, Math.floor(mn / st) * st - st);
+    lo = Math.min(lo, Math.max(0, Math.floor((max - st * 6) / st) * st)); // 少なくとも6本くらいは出す
+    var nb = Math.max(1, Math.ceil((max - lo) / st));
+    if (nb <= 30) return { lo: lo, step: st, nb: nb };
+  }
+  return { lo: 0, step: 100, nb: Math.max(1, Math.ceil(max / 100)) };
 }
 function distOf(m){
   if (!R.dist) return null;
@@ -2930,18 +2975,22 @@ function distOf(m){
 function renderDist(){
   if (!R.dist) { $('d-body').innerHTML = ''; return; }
   var d = distOf(DM) || {}, max = R.max[DM] || 1, mine = R.score[DM];
-  var vals = [].concat(d.all || [], d.mine || [], [mine]);
-  var mn = Math.min.apply(null, vals);
-  var step = Math.max(1, Math.ceil(max / 20));
-  var lo = Math.max(0, Math.min(Math.floor(mn / step) * step - step, max - step * 5));
+  var ax = histAxis([].concat(d.all || [], d.mine || [], [mine]), max);
   var DMS = ['total','gr','hissu'], pi = DMS.indexOf(DM_PREV), ni = DMS.indexOf(DM);
   var tabs = '<div class="dtabs" style="--n:3;--i:' + (pi < 0 ? ni : pi) + '">' + [['total','総合'],['gr','一般・臨床'],['hissu','必修']].map(function(x){ return '<button class="' + (DM === x[0] ? 'on' : '') + '" data-dm="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
-  $('d-body').innerHTML = tabs + histHtml(d.all, max, mine, '全体（5・6年）', lo) + histHtml(d.mine, max, mine, R.grade + '年', lo) +
-    '<p class="mut xs" style="margin-top:8px">色の濃い棒が、あなたのいる位置です。横軸は満点まで、左端は点数の分布に合わせています。</p>';
+  $('d-body').innerHTML = tabs + histHtml(d.all, max, mine, '全体（5・6年）', ax) + histHtml(d.mine, max, mine, R.grade + '年', ax) +
+    '<p class="mut xs" style="margin-top:8px">1本は' + ax.step + '点ごとで、右端が満点（' + max + '点）です。縦は人数。棒を押すと、その点数の範囲と人数が出ます。</p>';
   var dt = $('d-body').querySelector('.dtabs'); requestAnimationFrame(function(){ requestAnimationFrame(function(){ if (dt) dt.style.setProperty('--i', ni); }); });
   if (DM_PREV !== DM) fxReplay($('d-body'), 'fx-on', 1600);
   DM_PREV = DM;
 }
+$('res-score').addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('.hist i'); if (!b) return;
+  var blk = b.closest('.hblk'), info = blk && blk.querySelector('.hinfo'); if (!info) return;
+  Array.prototype.forEach.call(blk.querySelectorAll('.hist i.sel'), function(x){ x.classList.remove('sel'); });
+  b.classList.add('sel');
+  info.innerHTML = (b.classList.contains('me') ? 'あなたのいる棒：' : '') + '<b>' + esc(b.getAttribute('data-hr')) + '</b>　' + esc(b.getAttribute('data-hn')) + '人';
+});
 $('res-score').addEventListener('click', function(e){ var t = e.target.closest('[data-dm]'); if (t) { DM = t.getAttribute('data-dm'); renderDist(); } });
 var QT = {}, OPEN = {};
 function loadQText(blk){
