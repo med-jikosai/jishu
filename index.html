@@ -1002,6 +1002,14 @@ button:active:not(:disabled),.btn:active{transform:scale(.965)}
 #svpop h3{font-size:18px;margin:0 0 6px}
 #svpop p{font-size:13.5px;color:#55554d;line-height:1.65;margin:0 0 16px}
 #svpop .btn+.btn{margin-top:4px}
+#svpop .svp-q{margin:0 0 14px;padding:14px 12px 10px;border-radius:16px;background:#f2f7ff}
+#svpop .svp-q b{display:block;font-size:15px;margin-bottom:10px}
+#svpop .svp-sc{display:flex;justify-content:center;gap:8px}
+#svpop .svp-sc button{width:48px;height:48px;border-radius:999px;border:1.5px solid #c9d9f5;background:#fff;font-size:18px;font-weight:700;color:#2a2a2a;font-family:inherit;transition:transform .2s var(--sp,ease),background .2s,border-color .2s;animation:svPop .5s var(--sp,ease) both}
+#svpop .svp-sc button:nth-child(2){animation-delay:.05s}#svpop .svp-sc button:nth-child(3){animation-delay:.1s}#svpop .svp-sc button:nth-child(4){animation-delay:.15s}#svpop .svp-sc button:nth-child(5){animation-delay:.2s}
+#svpop .svp-sc button:active,#svpop .svp-sc button.on{background:#0066ff;border-color:#0066ff;color:#fff;transform:scale(1.1)}
+#svpop .svp-ends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut);margin:6px 4px 0}
+#svpop .svp-note{font-size:11.5px;color:var(--mut);margin-top:8px}
 #svbox .mbox{max-width:520px;width:100%;padding:0;display:flex;flex-direction:column;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);min-height:min(560px,calc(100dvh - 40px));overflow:hidden;text-align:left}
 #svbox .mbox::before{margin:8px auto 0}
 #svbox .sv-top{display:flex;align-items:center;gap:12px;padding:14px 16px 6px}
@@ -1334,8 +1342,9 @@ button.kpi.cta .go{animation:fxNudge 2.4s ease-in-out infinite}
   <div class="mbox">
     <div class="sv-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M16 6h2a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h2"/><path d="M9 12l2 2 4-4M9 17h6"/></svg></div>
     <h3>アンケートにご協力ください</h3>
-    <p>来年の統一試験に向けて、このサイトをもっと使いやすくするためのアンケートです。<br><b>9問・約2分・匿名</b>（コードや点数は残りません）</p>
-    <button class="btn pri" id="svpop-go">回答する</button>
+    <p>来年に向けて、このサイトをもっと使いやすくするためのアンケートです。<b>匿名</b>（コードや点数は残りません）・選ぶだけなら約1分です。</p>
+    <div class="svp-q" id="svpop-q"></div>
+    <button class="btn pri" id="svpop-go" hidden>回答する</button>
     <button class="btn" id="svpop-later" style="color:var(--mut);font-size:15px;min-height:44px">あとで</button>
   </div>
 </div>
@@ -2146,8 +2155,17 @@ function svBusyScreen(){
 function svTryAsk(){
   if (!svOpen() || SV_ASKED) return;
   if (svBusyScreen()) { SV_T = setTimeout(svTryAsk, 5000); return; }
-  SV_ASKED = true; $('svpop').hidden = false;
+  SV_ASKED = true; svPopQ(); $('svpop').hidden = false;
   svCnt('ask', 1); svEvt('お願いを表示');
+}
+// お願いの中で1問目（満足度）をそのまま答えられるようにする。押すとアンケートの2問目から続く
+function svPopQ(){
+  var q = SV && SV.q && SV.q[0];
+  if (!q || q.type !== 'scale') { $('svpop-q').hidden = true; $('svpop-go').hidden = false; return; }
+  var h = '<b>' + esc(q.t) + '</b><div class="svp-sc">';
+  for (var k = 1; k <= q.n; k++) h += '<button data-svp="' + k + '" aria-label="' + k + '">' + k + '</button>';
+  $('svpop-q').innerHTML = h + '</div><div class="svp-ends"><span>' + esc(q.lo) + '</span><span>' + esc(q.hi) + '</span></div><div class="svp-note">押すと、続きの質問が開きます</div>';
+  $('svpop-q').hidden = false; $('svpop-go').hidden = true;
 }
 function svLater(){ if ($('svpop').hidden) return; $('svpop').hidden = true; svCnt('later', 1); svEvt('あとで'); }
 function svCtaHtml(){
@@ -2166,13 +2184,13 @@ function svRenderEntry(){
 function svDev(){ if (MOB.matches) return 'スマホ'; return (navigator.maxTouchPoints > 1 || /iPad|Android/i.test(navigator.userAgent)) && !mq('(min-width:1200px)').matches ? 'タブレット' : 'PC'; }
 function svVal(q){ var v = SV_ANS[q.id]; return q.type === 'multi' ? (v || []) : v; }
 function svFilled(q){ var v = svVal(q); return q.type === 'multi' ? v.length > 0 : (q.type === 'text' ? !!String(v || '').trim() : v != null && v !== ''); }
-function svStart(src){
+function svStart(src, from){
   if (!svOpen()) return;
   SV_SRC = src || 'cta';
   svEvt({ popup: '開いた（お願いから）', cta: '開いた（成績タブから）', menu: '開いた（メニューから）' }[SV_SRC] || '開いた（成績タブから）');
   $('svpop').hidden = true; clearTimeout(SV_T); SV_ASKED = true;
   $('svbox').hidden = false; document.documentElement.style.overflow = 'hidden';
-  svShow(SV_I || 0, false);
+  svShow(from != null ? from : (SV_I || 0), false);
 }
 function svClose(){
   if ($('svbox').hidden) return;
@@ -2227,7 +2245,13 @@ function svNext(){
 }
 $('svpop-go').onclick = function(){ svStart('popup'); };
 $('svpop-later').onclick = svLater;
-$('svpop').addEventListener('click', function(e){ if (e.target === this) svLater(); });
+// 背景を押しても閉じない（スクロールしようとした指で閉じてしまうのを防ぐ）。閉じるのは「あとで」だけ
+$('svpop').addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('[data-svp]'); if (!b || !svOpen()) return;
+  SV_ANS[SV.q[0].id] = Number(b.getAttribute('data-svp'));
+  b.classList.add('on');
+  setTimeout(function(){ svStart('popup', 1); }, 220);
+});
 $('mm-sv').onclick = function(){ setTimeout(function(){ svStart('menu'); }, 60); };
 $('sv-x').onclick = svClose;
 $('svbox').addEventListener('click', function(e){
