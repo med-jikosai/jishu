@@ -1075,6 +1075,17 @@ button:active:not(:disabled),.btn:active{transform:scale(.965)}
 .disc.lv-mid .dh b{color:#0047b3}
 .disc.lv-neg{background:#fff4f4;border-color:#f5cccc}.disc.lv-neg .dh b{color:#c01818}
 .disc .dnote{margin-top:6px;font-size:11.5px;color:#55554d;line-height:1.5}
+.disc .dinfo{width:18px;height:18px;border-radius:50%;border:1.3px solid #a3a39b;background:#fff;color:#737368;font:italic 700 11px/1 Georgia,serif;display:inline-flex;align-items:center;justify-content:center;padding:0;margin-left:-4px;cursor:pointer;flex:none}
+.disc .dinfo::after{content:'';position:absolute;inset:-12px}
+.disc .dinfo{position:relative}
+.disc.dopen .dinfo{background:#2a2a2a;border-color:#2a2a2a;color:#fff}
+.disc .dexp{display:none;margin:8px 0 4px;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #e5e5e2;font-size:12px;line-height:1.6;color:#3d3d37}
+.disc.dopen .dexp{display:block}
+.disc .dexp p{margin:0 0 6px}.disc .dexp p:last-child{margin:0}
+.disc .dexp .dsc{font-size:11.5px;color:#3d3d37;background:#f6f6f4;border-radius:8px;padding:6px 10px;display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:1px}
+.disc .dexp .dsc span{color:#737368;font-variant-numeric:tabular-nums}
+.disc .dexp .dmut{font-size:11px;color:#8a8a80}
+@media print{.disc .dinfo,.disc .dexp{display:none!important}}
 .disc.lv-neg .dnote{color:#c01818}
 
 /* 診療科別 */
@@ -3190,10 +3201,26 @@ function discHtml(grp, b, i, n, cor){
   var lv = discLv(d[0]), rate = n ? cor / n : 0, edge = rate >= 0.95 || rate <= 0.05;
   var note = lv[0] === 'neg' ? '<div class="dnote">総合点が高い人ほど間違えています。正答や問題文に見直しの余地があるかもしれません。</div>'
     : edge ? '<div class="dnote">ほぼ全員の正誤が同じなので参考値です。</div>' : '';
-  return '<div class="disc lv-' + lv[0] + '"><div class="dh"><span class="dlab">差がつく度</span><b>' + lv[1] + '</b><span class="dr" title="その問題の正誤と、ほかの問題の総合点との相関">' + d[0].toFixed(2) + '</span></div>' +
+  var dk = b + (i + 1), op = !!DINF[dk];
+  return '<div class="disc lv-' + lv[0] + (op ? ' dopen' : '') + '"><div class="dh"><span class="dlab">差がつく度</span><button type="button" class="dinfo" data-dinfo="' + dk + '" aria-label="差がつく度の説明" aria-expanded="' + op + '">i</button><b>' + lv[1] + '</b><span class="dr">' + d[0].toFixed(2) + '</span></div>' +
+    '<div class="dexp">' + DISC_EXP + '</div>' +
     '<div class="dud"><div><span>総合点の上位27%</span><span class="t"><i style="width:' + d[1] + '%"></i></span><b>' + d[1] + '%</b></div>' +
     '<div><span>総合点の下位27%</span><span class="t lo"><i style="width:' + d[2] + '%"></i></span><b>' + d[2] + '%</b></div></div>' + note + '</div>';
 }
+var DINF = {};
+var DISC_EXP = '<p>この問題で、<b>総合点が高い人と低い人の正答率にどれだけ差がついたか</b>を表します。選んでいる学年（全体・5年・6年）の中で計算しています。</p>' +
+  '<p><b>上位27%・下位27%</b>：総合点の順に並べたとき、上と下それぞれ約4分の1の人の正答率です。</p>' +
+  '<p><b>右の数字（−1〜1）</b>：この問題の正誤と、この問題を除いた総合点との相関です。大きいほど、総合点が高い人ほど正解しています。</p>' +
+  '<p class="dsc"><span>0.30以上</span>よく差がつく<span>0.20以上</span>差がつく<span>0.10以上</span>少し差がつく<span>−0.10より上</span>ほとんど差がつかない<span>それより下</span>上位ほど間違えている</p>' +
+  '<p>正答率が低くても「差がつく」問題は、できる人は取れている<b>落とすと差がつく問題</b>です。「ほとんど差がつかない」問題は、点数に関係なくみんな同じように迷った問題です。</p>' +
+  '<p class="dmut">全員正解・採点除外の問題と、統計から外した低得点の回答は計算に入れません。集計は5分おきに更新します。</p>';
+document.addEventListener('click', function(e){
+  var t = e.target && e.target.closest && e.target.closest('[data-dinfo]'); if (!t) return;
+  e.stopPropagation();
+  var k = t.getAttribute('data-dinfo'); DINF[k] = !DINF[k];
+  var box = t.closest('.disc'); if (box) box.classList.toggle('dopen', DINF[k]);
+  t.setAttribute('aria-expanded', String(DINF[k]));
+}, true);
 function discText(grp, b, i){ var d = discAt(grp, b, i); return d ? discLv(d[0])[1] + '（上位' + d[1] + '%・下位' + d[2] + '%）' : ''; }
 
 function qcardHtml(b, i, grp, head){
