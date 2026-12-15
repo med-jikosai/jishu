@@ -251,7 +251,8 @@ table.rt td:first-child{font-weight:600;text-align:left;padding-left:8px}
 table.rt td small{color:var(--mut);font-size:10.5px}
 table.rt th.mine,table.rt td.mine{background:#e5f0ff}
 .h3{font-size:15px;font-weight:600;margin:8px 0 6px}
-.rkinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.rkinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+@media (max-width:520px){.rkinds{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .rkinds button{border:1.5px solid #d0d0cc;border-radius:10px;padding:7px 4px;font-size:13px;font-weight:600;color:var(--pri);line-height:1.25;min-height:44px;background:#fff}
 .rkinds button.on{background:var(--pri);border-color:var(--pri);color:#fff}
 .rkdesc{font-size:12.5px;color:var(--mut);margin:2px 0 10px;line-height:1.5}
@@ -1057,6 +1058,24 @@ button:active:not(:disabled),.btn:active{transform:scale(.965)}
   #svbox .mbox{max-height:94vh;max-height:94dvh;min-height:78vh;min-height:78dvh;border-radius:22px 22px 0 0;padding-bottom:0}
 }
 @media print{ .svcta,#svpop,#svbox{display:none!important} }
+
+/* 差がつく度 */
+.disc{margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:#fafaf8;border:1px solid #ebebe9}
+.disc .dh{display:flex;align-items:center;gap:8px;font-size:13px}
+.disc .dlab{font-size:11.5px;color:var(--mut);font-weight:700}
+.disc .dh b{flex:1}
+.disc .dr{font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.disc .dud{margin-top:6px;display:grid;gap:4px}
+.disc .dud>div{display:grid;grid-template-columns:8.6em 1fr 3em;align-items:center;gap:8px;font-size:11.5px;color:#55554d}
+.disc .dud .t{height:7px;border-radius:999px;background:#ebebe9;position:relative;overflow:hidden}
+.disc .dud .t i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:#2a2a2a}
+.disc .dud .t.lo i{background:#b9b9b2}
+.disc .dud b{text-align:right;font-variant-numeric:tabular-nums;color:#2a2a2a}
+.disc.lv-hi{background:#eef5ff;border-color:#cfe0fb}.disc.lv-hi .dh b{color:#0047b3}.disc.lv-hi .dud .t i{background:#0066ff}
+.disc.lv-mid .dh b{color:#0047b3}
+.disc.lv-neg{background:#fff4f4;border-color:#f5cccc}.disc.lv-neg .dh b{color:#c01818}
+.disc .dnote{margin-top:6px;font-size:11.5px;color:#55554d;line-height:1.5}
+.disc.lv-neg .dnote{color:#c01818}
 
 /* 診療科別 */
 .dstat{margin:22px 0 4px}
@@ -2649,7 +2668,7 @@ function buildCsv(rowSel, colSel, qtAll){
   if (colSel.mine) head.push('自分の回答');
   if (colSel.key) head.push('正答');
   if (colSel.ox) head.push('○×');
-  if (grp) head = head.concat(['正答率', '選択率a', '選択率b', '選択率c', '選択率d', '選択率e']);
+  if (grp) head = head.concat(['正答率', '選択率a', '選択率b', '選択率c', '選択率d', '選択率e', '差がつく度', '上位27%の正答率', '下位27%の正答率']);
   if (colSel.exp) head.push('解説');
   var lines = [head.map(csvQuote).join(',')], items = outItems(rowSel);
   items.forEach(function(x){
@@ -2659,7 +2678,8 @@ function buildCsv(rowSel, colSel, qtAll){
     if (colSel.mine) row.push(my.split('').join(','));
     if (colSel.key) row.push(keyText(inf));
     if (colSel.ox) row.push(cat === 'none' ? '採点対象外' : cat === 'right' ? '○' : cat === 'blank' ? '×（空欄）' : '×');
-    if (grp) { var c = R.stats[grp][b][i] || [0]; row.push(c[0] ? pct(c[6], c[0]) + '%' : ''); for (var k = 0; k < 5; k++) row.push(c[0] ? pct(c[k + 1], c[0]) + '%' : ''); }
+    if (grp) { var c = R.stats[grp][b][i] || [0]; row.push(c[0] ? pct(c[6], c[0]) + '%' : ''); for (var k = 0; k < 5; k++) row.push(c[0] ? pct(c[k + 1], c[0]) + '%' : '');
+      var dz = inf.mode ? null : discAt(grp, b, i); row.push(dz ? discLv(dz[0])[1] + '（' + dz[0].toFixed(2) + '）' : '', dz ? dz[1] + '%' : '', dz ? dz[2] + '%' : ''); }
     if (colSel.exp) row.push(qt && qt.e ? qt.e : '');
     lines.push(row.map(csvQuote).join(','));
   });
@@ -2745,6 +2765,7 @@ function buildPrint(rowSel, colSel){
     var ans = [];
     if (colSel.key) ans.push('正答：' + esc(keyText(inf) || '—'));
     if (colSel.mine) ans.push('あなた：' + (my ? my.split('').join(',') : '未回答'));
+    if (grp && !inf.mode && discAt(grp, b, i)) ans.push('差がつく度：' + discText(grp, b, i));
     if (ans.length) h += '<div class="pans">' + ans.join('　') + '</div>';
     if (ex && (!perCh || ex.sum)) h += '<div class="pexp">' + (perCh ? '<div class="pexs">' + esc(ex.sum) + '</div>' : esc(qt.e)) + '</div>';
     h += '</div>' + (note ? '<div class="pmemo">メモ</div></div>' : '') + '</div>';
@@ -3154,6 +3175,27 @@ function onReqClick(e){
   }, function(err){ t.classList.remove('fx-busy'); t.disabled = false; fxShake(form); toast(errMsg(err)); });
   return true;
 }
+// ---------- 差がつく度（識別力） ----------
+// r：その問題の正誤と「その問題を除いた総合点」の相関。上位・下位は総合点の上位27%・下位27%の正答率
+function discAt(grp, b, i){ var d = R.disc && R.disc[grp]; return d && d[b] ? d[b][i] : null; }
+function discLv(r){
+  if (r >= 0.3) return ['hi', 'よく差がつく'];
+  if (r >= 0.2) return ['mid', '差がつく'];
+  if (r >= 0.1) return ['lo', '少し差がつく'];
+  if (r > -0.1) return ['none', 'ほとんど差がつかない'];
+  return ['neg', '上位ほど間違えている'];
+}
+function discHtml(grp, b, i, n, cor){
+  var d = discAt(grp, b, i); if (!d) return '';
+  var lv = discLv(d[0]), rate = n ? cor / n : 0, edge = rate >= 0.95 || rate <= 0.05;
+  var note = lv[0] === 'neg' ? '<div class="dnote">総合点が高い人ほど間違えています。正答や問題文に見直しの余地があるかもしれません。</div>'
+    : edge ? '<div class="dnote">ほぼ全員の正誤が同じなので参考値です。</div>' : '';
+  return '<div class="disc lv-' + lv[0] + '"><div class="dh"><span class="dlab">差がつく度</span><b>' + lv[1] + '</b><span class="dr" title="その問題の正誤と、ほかの問題の総合点との相関">' + d[0].toFixed(2) + '</span></div>' +
+    '<div class="dud"><div><span>総合点の上位27%</span><span class="t"><i style="width:' + d[1] + '%"></i></span><b>' + d[1] + '%</b></div>' +
+    '<div><span>総合点の下位27%</span><span class="t lo"><i style="width:' + d[2] + '%"></i></span><b>' + d[2] + '%</b></div></div>' + note + '</div>';
+}
+function discText(grp, b, i){ var d = discAt(grp, b, i); return d ? discLv(d[0])[1] + '（上位' + d[1] + '%・下位' + d[2] + '%）' : ''; }
+
 function qcardHtml(b, i, grp, head){
   var st = R.stats[grp], c = (st && st[b][i]) || [0,0,0,0,0,0,0], n = c[0], inf = (R.info[b] || [])[i] || {};
   var ok = R.correct[b][i], my = parseBlockStr(R.answers[b], BN[b])[i] || '';
@@ -3201,6 +3243,7 @@ function qcardHtml(b, i, grp, head){
     h += '<div class="bar' + cls + '"><span class="l">' + (ct ? '' : ch) + '</span><span class="t"><i style="width:' + p.toFixed(1) + '%"></i></span><span class="p">' + lab + '</span></div>';
   });
   if (!my) h += '<div class="xs mut" style="margin-top:4px">あなた：未回答</div>';
+  if (!noKey && !inf.mode) h += discHtml(grp, b, i, n, c[6]);
   if (inf.kn) {
     h += '<div class="kinbox"><b>AIの禁忌肢予想：' + inf.kn.split('').join(', ') + '</b><span>公式の禁忌肢ではありません。AIが「選ぶと大きく減点されそう」と予想した選択肢です。</span>' +
       (qt && qt.kr ? '<div class="kinr">' + esc(qt.kr) + '</div>' : '') + '</div>';
@@ -3400,7 +3443,8 @@ var RK = { kind: 'hard', blk: 'all', grp: 'all' };
 var RKINDS = [
   ['hard', '難問', '正答率が低い順。'],
   ['split', '割れ問', 'いちばん多い選択肢と2番目の選択率が近い順（2番目が25%以上の問題）。'],
-  ['trap', 'ひっかけ問題', '間違いの選択肢がたくさん選ばれた順。正答より多く選ばれた問題が上に来ます。']
+  ['trap', 'ひっかけ問題', '間違いの選択肢がたくさん選ばれた順。正答より多く選ばれた問題が上に来ます。'],
+  ['disc', '差がつく問題', '総合点の上位と下位で正答率の差が大きい順（その問題の正誤と、ほかの問題の総合点との相関が高い順）。落とすと差がつく問題です。']
 ];
 var RK_N = 20, RK_MIN = 5;
 function rkPct(x){ return Math.round(x * 100) + '%'; }
@@ -3417,6 +3461,7 @@ function rkItems(){
       var it = { b: b, i: i, ok: R.correct[b][i], key: key, r: c[6] / n };
       var ch = ['a','b','c','d','e'].map(function(x, j){ return { c: x, p: c[j+1] / n }; });
       if (RK.kind === 'hard') it.v = it.r;
+      else if (RK.kind === 'disc') { var dz = discAt(RK.grp, b, i); if (!dz) continue; it.d = dz; it.v = dz[0]; }
       else if (RK.kind === 'split') {
         ch.sort(function(x, y){ return y.p - x.p; });
         if (ch[1].p < 0.25) continue;
@@ -3429,7 +3474,7 @@ function rkItems(){
       out.push(it);
     }
   });
-  out.sort(function(x, y){ return RK.kind === 'trap' ? y.v - x.v : x.v - y.v; });
+  out.sort(function(x, y){ return RK.kind === 'trap' || RK.kind === 'disc' ? y.v - x.v : x.v - y.v; });
   return out.slice(0, RK_N);
 }
 function renderRank(){
@@ -3447,6 +3492,7 @@ function renderRank(){
   items.forEach(function(it, k){
     var m, kl = it.key.split('').join(',');
     if (RK.kind === 'hard') m = '正答率 <b>' + rkPct(it.r) + '</b>　<span class="rkk">正答 ' + kl + '</span>';
+    else if (RK.kind === 'disc') m = '上位 <b>' + it.d[1] + '%</b>・下位 <b>' + it.d[2] + '%</b>　<span class="rkk">正答率 ' + rkPct(it.r) + '</span>';
     else if (RK.kind === 'split') m = '<b>' + it.c1.c + ' ' + rkPct(it.c1.p) + '</b> vs <b>' + it.c2.c + ' ' + rkPct(it.c2.p) + '</b>　<span class="rkk">正答 ' + kl + '</span>';
     else m = '<span class="rkk">正答' + kl + ' ' + rkPct(it.r) + '</span>／<span class="rkw">みんなが選んだ' + it.w.c + ' <b>' + rkPct(it.w.p) + '</b></span>';
     var head = '<div class="rkh"><span class="rkno' + (k < 3 ? ' top' : '') + '">' + (k + 1) + '</span>' +
@@ -3460,6 +3506,7 @@ function renderRank(){
 function rkMetric(it){
   var kl = it.key.split('').join(',');
   if (RK.kind === 'hard') return '正答率 <b>' + rkPct(it.r) + '</b>　<span class="rkk">正答 ' + kl + '</span>';
+  if (RK.kind === 'disc') return '上位 <b>' + it.d[1] + '%</b>・下位 <b>' + it.d[2] + '%</b>　<span class="rkk">正答率 ' + rkPct(it.r) + '</span>';
   if (RK.kind === 'split') return '<b>' + it.c1.c + ' ' + rkPct(it.c1.p) + '</b> vs <b>' + it.c2.c + ' ' + rkPct(it.c2.p) + '</b>　<span class="rkk">正答 ' + kl + '</span>';
   return '<span class="rkk">正答' + kl + ' ' + rkPct(it.r) + '</span>／<span class="rkw">みんなが選んだ' + it.w.c + ' <b>' + rkPct(it.w.p) + '</b></span>';
 }
