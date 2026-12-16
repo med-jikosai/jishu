@@ -313,12 +313,14 @@ table.rt th.mine,table.rt td.mine{background:#e5f0ff}
   .topaside kbd,.kbhint kbd{display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;border:1px solid currentColor;border-radius:4px;padding:0 4px;margin:0 1px;opacity:.9}
 
   /* 入力：左に問題の一覧（1画面で全部見える）、右に入力パネル */
-  #scr-input:not([hidden]){max-width:1280px;height:100vh;display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto auto auto minmax(0,1fr);background:#fff;box-shadow:0 0 0 1px #ebebe9}
+  #scr-input:not([hidden]){max-width:1280px;height:100vh;display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto auto auto auto minmax(0,1fr);background:#fff;box-shadow:0 0 0 1px #ebebe9}
   #scr-input .topbar{grid-column:1 / -1;padding:10px 20px}
-  #scr-input .counts{grid-column:1 / -1;padding:6px 20px}
-  #scr-input .tabs{grid-column:1;padding:14px 20px 10px;gap:8px}
+  #scr-input .topbar{grid-row:1}
+  #scr-input .clstrip{grid-column:1 / -1;grid-row:2}
+  #scr-input .counts{grid-column:1 / -1;grid-row:3;padding:6px 20px}
+  #scr-input .tabs{grid-column:1;grid-row:4;padding:14px 20px 10px;gap:8px}
   #scr-input .tab{min-height:54px;font-size:19px}
-  #qlist{grid-column:1;grid-row:4;grid-template-columns:repeat(10,minmax(0,1fr));padding:0 20px 20px;align-content:start}
+  #qlist{grid-column:1;grid-row:5;grid-template-columns:repeat(10,minmax(0,1fr));padding:0 20px 20px;align-content:start}
   #qlist .q{min-height:64px;border-right:1px solid #ebebe9}
   #qlist .q:nth-child(5n){border-right:1px solid #ebebe9}
   #qlist .q:nth-child(10n){border-right:0}
@@ -326,7 +328,7 @@ table.rt th.mine,table.rt td.mine{background:#e5f0ff}
   #qlist .q .val{font-size:21px}
   #qlist .q:hover{background:#fafaf8}
   #qlist .q.cur:hover{background:#e5f0ff}
-  #scr-input .kp{grid-column:2;grid-row:3 / span 2;border-top:0;border-left:1px solid #ebebe9;padding:22px 22px;display:flex;flex-direction:column;gap:0}
+  #scr-input .kp{grid-column:2;grid-row:4 / span 2;border-top:0;border-left:1px solid #ebebe9;padding:22px 22px;display:flex;flex-direction:column;gap:0}
   .kpcur{display:block;background:#fff;border:1px solid #ebebe9;border-radius:14px;padding:16px 18px;margin-bottom:16px;text-align:center}
   .kpcur .kc-l{font-size:12px;color:var(--mut);font-weight:600}
   .kpcur .kc-no{display:block;font-size:40px;font-weight:600;line-height:1.1;margin:2px 0 4px}
@@ -337,7 +339,7 @@ table.rt th.mine,table.rt td.mine{background:#e5f0ff}
   #scr-input .k2{height:50px}
   #scr-input .kprow+.kprow{margin-top:10px}
   #scr-input .kbhint{display:none;margin-top:auto;padding-top:16px;font-size:12px;line-height:1.9;text-align:left;color:var(--mut)}
-  #endpanel{grid-column:1 / -1;grid-row:3 / span 2;width:100%;max-width:640px;margin:0 auto;padding-top:30px}
+  #endpanel{grid-column:1 / -1;grid-row:4 / span 2;width:100%;max-width:640px;margin:0 auto;padding-top:30px}
 
   /* 結果：上にアプリのバー、中身はカード */
   #scr-result.scr{max-width:1480px;margin:0 auto;background:transparent;box-shadow:none;border-radius:0;padding:0 24px 28px;min-height:100vh}
@@ -990,6 +992,30 @@ button:active:not(:disabled),.btn:active{transform:scale(.965)}
   #res-stats .fside>.srch,#res-stats .ftog,#res-stats .fside>#f-grp,#res-stats .fside>#f-blk,#res-stats .fside>#f-box{display:none!important}
   #res-stats .fside{margin:0}
 }
+/* 新規回答の受付終了のお知らせ */
+#clpop .mbox{max-width:390px;text-align:center}
+#clpop .cl-ic{width:58px;height:58px;margin:4px auto 8px;border-radius:18px;background:linear-gradient(135deg,#df2020,#ff7a59);color:#fff;display:flex;align-items:center;justify-content:center;animation:svPop .6s var(--sp,ease) .1s both}
+#clpop .cl-ic svg{width:30px;height:30px}
+#clpop .cl-k{margin:0 0 2px;font-size:12px;font-weight:700;color:#df2020;letter-spacing:.08em}
+#clpop h3{font-size:18px;line-height:1.5;margin:0 0 8px}
+#clpop h3 b{color:#df2020;font-size:21px}
+#clpop .cl-left{display:inline-block;margin:0 0 12px;padding:3px 12px;border-radius:999px;background:#df2020;color:#fff;font-size:13px;font-weight:700;animation:fxPulse 1.8s ease-in-out infinite}
+#clpop .cl-msg{font-size:13.5px;color:#3d3d37;line-height:1.7;margin:0 0 14px}
+#clpop .cl-fr{margin:0 0 14px;padding:12px 12px 12px;border-radius:16px;background:#fff6e0}
+#clpop .cl-fr p{margin:0 0 10px;font-size:14px;line-height:1.6}
+#clpop .cl-fr p::before{content:'📣';margin-right:4px}
+#clpop .cl-btns{display:flex;gap:8px}
+#clpop .cl-btns>*{flex:1;display:flex;align-items:center;justify-content:center;height:40px;border-radius:999px;font-size:13.5px;font-weight:700;font-family:inherit;text-decoration:none}
+#clpop .cl-line{background:#06c755;color:#fff;border:0}
+#clpop .cl-copy{background:#fff;color:#2a2a2a;border:1.5px solid #e0ddd2}
+#clpop .cl-ck{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 10px;font-size:13.5px;color:#55554d;cursor:pointer}
+#clpop .cl-ck input{width:18px;height:18px;margin:0;accent-color:#2a2a2a}
+.clnote{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:#fff0f0;border:1px solid #f5cccc;color:#2a2a2a;font-size:14px;line-height:1.6;text-align:center}
+.clnote b{color:#df2020;font-size:17px}
+.clnote span{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;background:#df2020;color:#fff;font-size:12px;font-weight:700}
+.clstrip{padding:6px 12px;background:#fff0f0;border-bottom:1px solid #f5cccc;color:#2a2a2a;font-size:12.5px;text-align:center;line-height:1.5}
+.clstrip b{color:#df2020;margin:0 2px}
+
 /* アンケート */
 .svcta{display:flex;align-items:center;gap:14px;margin:20px 0 4px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,#e5f0ff,#fff8d6);text-align:left}
 .svcta .svc-t{flex:1;min-width:0}
@@ -1162,6 +1188,7 @@ button.kpi.cta .go{animation:fxNudge 2.4s ease-in-out infinite}
     <div class="kbd">PCではキーボードでも入力できます：<kbd>a</kbd>〜<kbd>e</kbd> で選ぶ、<kbd>←</kbd><kbd>→</kbd> で移動</div>
   </aside>
   <div class="rstnote" id="rstnote" role="status" hidden></div>
+  <div class="clnote" id="clnote" hidden></div>
   <h1 class="ttl">統一試験 自己採点</h1>
   <div class="phase" id="phase"><div class="ph-ic" aria-hidden="true">✓</div><p class="ph-h" id="ph-h">統一試験 自己採点</p><p class="ph-s" id="ph-s">回答を入れると、正答公開後に点数と平均・分布がわかります。</p><p class="ph-n" id="ph-n" hidden>※時間は目安です。日程は必ず各自で確認してください。</p></div>
   <p class="mut sm" style="margin:8px 0 0;text-align:center">名前・学籍番号は不要です。</p>
@@ -1262,6 +1289,7 @@ button.kpi.cta .go{animation:fxNudge 2.4s ease-in-out infinite}
     <span class="syncgrp"><span id="syncst" class="ok">✓ 保存済み</span><button class="savebtn" id="btn-savenow">今すぐ保存</button></span>
     <button class="codechip" id="btn-codechip" aria-label="ユーザー識別コード（タップでリンクをコピー）"><span class="cl">ユーザー識別コード</span><span id="codechip-v"></span></button>
   </div>
+  <div class="clstrip" id="clstrip" hidden></div>
   <div class="counts" id="counts" hidden></div>
   <div class="tabs" id="tabs"></div>
   <div id="qlist" role="list"></div>
@@ -1366,6 +1394,21 @@ button.kpi.cta .go{animation:fxNudge 2.4s ease-in-out infinite}
     <button class="mm-i" id="mm-upd" data-mm="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></svg><span>最新の集計にする<small id="mm-updt"></small></span></button>
     <button class="mm-i" id="mm-sv" data-mm="1" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M16 6h2a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h2"/><path d="M9 12l2 2 4-4"/></svg><span>アンケートに答える<small>9問・約2分・匿名</small></span></button>
     <div id="mm-reqw"><div class="mm-sep"></div><button class="mm-i" id="mm-req" data-mm="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>検討依頼のしかた<small id="mm-reqt"></small></span></button></div>
+  </div>
+</div>
+<div class="modal" id="clpop" hidden role="dialog" aria-modal="true" aria-label="新規回答の受付終了のお知らせ">
+  <div class="mbox">
+    <div class="cl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/></svg></div>
+    <p class="cl-k">お知らせ</p>
+    <h3>新規回答の受付は<br><b id="cl-when"></b>で終了します</h3>
+    <span class="cl-left" id="cl-left"></span>
+    <p class="cl-msg" id="cl-msg"></p>
+    <div class="cl-fr">
+      <p><b>まだ入力していない友達や知り合いにも、ぜひ伝えてね！</b></p>
+      <div class="cl-btns"><a class="cl-line" id="cl-line" href="#" target="_blank" rel="noopener">LINEで伝える</a><button type="button" class="cl-copy" id="cl-copy">お知らせをコピー</button></div>
+    </div>
+    <label class="cl-ck"><input type="checkbox" id="cl-today"> 今日は再度表示しない</label>
+    <button class="btn pri" id="cl-ok">閉じる</button>
   </div>
 </div>
 <div class="modal" id="svpop" hidden role="dialog" aria-modal="true" aria-label="アンケートのお願い">
@@ -1506,8 +1549,8 @@ function renderResetNote(){
 }
 function fmtDT(ms){ var d = new Date(ms); return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
 function showTop(r){
-  if (r) { if (r.now) S.offset = r.now - Date.now(); S.published = !!r.published; S.resAt = r.resAt || null; INV_ON = !!r.invOn; RESET_AT = r.resetAt || null; }
-  else call('apiPing', [], function(p){ if (p) { RESET_AT = p.resetAt || null; renderResetNote(); } }, function(){});
+  if (r) { if (r.now) S.offset = r.now - Date.now(); S.published = !!r.published; S.resAt = r.resAt || null; INV_ON = !!r.invOn; RESET_AT = r.resetAt || null; setClose(r.closeAt); }
+  else call('apiPing', [], function(p){ if (p) { RESET_AT = p.resetAt || null; renderResetNote(); setClose(p.closeAt); } }, function(){});
   renderResetNote();
   var needInv = INV_ON && !INV;
   $('invbox').hidden = !needInv; $('gradebox').hidden = needInv;
@@ -1535,6 +1578,7 @@ function show(id){
   syncShareBar(); if (typeof syncMob === 'function') syncMob();
   window.scrollTo(0,0);
   if (!was) fxReplay($(id), /^scr-(input|result)$/.test(id) ? 'fx-enter' : 'fx-stag', 1400);
+  if (typeof clSchedule === 'function') clSchedule(1200);
 }
 var toastT;
 function toast(msg){ var t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('on'); }, 2600); }
@@ -1633,7 +1677,7 @@ function codeGone(code){
 function applyServer(st){
   var local = loadLocal();
   S.code = st.code; S.row = st.row; S.grade = st.grade; S.status = st.status;
-  S.published = st.published; S.openAt = st.openAt; S.resAt = st.resAt || null; S.needAll = !!st.needAll; if (st.picks) S.picks = st.picks; S.offset = st.now - Date.now(); if (st.counts) S.counts = st.counts; S.res = st.res || null;
+  S.published = st.published; S.openAt = st.openAt; S.resAt = st.resAt || null; S.needAll = !!st.needAll; if ('closeAt' in st) setClose(st.closeAt); if (st.picks) S.picks = st.picks; S.offset = st.now - Date.now(); if (st.counts) S.counts = st.counts; S.res = st.res || null;
   S.answers = {}; S.dirty = {};
   BLOCKS.forEach(function(b){ S.answers[b[0]] = parseBlockStr(st.answers[b[0]], b[1]); });
   S.linkSaved = (INIT_CODE === st.code);
@@ -1664,15 +1708,17 @@ function boot(){
     var done = false, fin = function(r){
       if (done) return; done = true; loading(false);
       if (r) RESET_AT = r.resetAt || null;
-      if (r && r.accepting === false) showClosed(!!r.published); else showTop(r);
+      if (r && r.accepting === false) showClosed(!!r.published, r.ended); else showTop(r);
     };
     setTimeout(function(){ fin(null); }, 4000);
     call('apiPing', [], fin, function(){ fin(null); });
   }
 }
-function showClosed(published){
+function showClosed(published, ended){
   closeAll();
-  $('closed-sub').textContent = published ? '入力の受付は終了しました。' : '受付が始まるまで、しばらくお待ちください。';
+  if (ended || (CLOSE_AT && clNow() >= CLOSE_AT)) CL_ENDED = true;
+  setClose(null);
+  $('closed-sub').textContent = published || CL_ENDED ? '入力の受付は終了しました。' : '受付が始まるまで、しばらくお待ちください。';
   $('closed-res').hidden = !published;
   renderResetNote();
   show('scr-closed');
@@ -1700,7 +1746,7 @@ function openCode(code, row, fromLocal){
     }, function(e){
       var m = errMsg(e);
       if (isGoneErr(m)) { codeGone(code); return; }
-      if (isClosedErr(m)) { resCacheClear(); showClosed(false); call('apiPing', [], function(r){ if (r) { RESET_AT = r.resetAt || null; renderResetNote(); } if (r && r.accepting === false) showClosed(!!r.published); }, function(){}); }
+      if (isClosedErr(m)) { resCacheClear(); showClosed(false); call('apiPing', [], function(r){ if (r) { RESET_AT = r.resetAt || null; renderResetNote(); } if (r && r.accepting === false) showClosed(!!r.published, r.ended); }, function(){}); }
     });
     return;
   }
@@ -1723,7 +1769,7 @@ function openCode(code, row, fromLocal){
   }, function(e){
     loading(false);
     var m = errMsg(e);
-    if (isClosedErr(m)) { if (!$('scr-closed').hidden && !$('closed-res').hidden) toast('入力を終了していないため、結果は見られません'); showClosed(!!S.published); call('apiPing', [], function(r){ if (r) { RESET_AT = r.resetAt || null; renderResetNote(); } if (r && r.accepting === false) showClosed(!!r.published); }, function(){}); return; }
+    if (isClosedErr(m)) { if (!$('scr-closed').hidden && !$('closed-res').hidden) toast('入力を終了していないため、結果は見られません'); showClosed(!!S.published); call('apiPing', [], function(r){ if (r) { RESET_AT = r.resetAt || null; renderResetNote(); } if (r && r.accepting === false) showClosed(!!r.published, r.ended); }, function(){}); return; }
     if (quick && !(/見つかりません/.test(m) && local.row)) return; // 未登録ならこの後の自動保存で登録される
     if (isGoneErr(m) && local && local.code === code) { codeGone(code); return; }
     toast(m);
@@ -2105,7 +2151,7 @@ function loadResult(){
 }
 function gotResult(r){
   {
-    R = r; SKEW = r.now ? r.now - Date.now() : 0; renderDl(); QT = {}; OPEN = {}; fGrp = firstOpen(); RK = { kind: 'hard', blk: 'all', grp: fGrp }; fBlk = 'A'; fOx = 'all'; fCat = 'all'; fDeptOff = []; fReq = false; REQL = {}; fRmin = 0; fRmax = 100; fBox = false; fQ = ''; fMore = 60; $('f-q').value = ''; $('f-qx').hidden = true;
+    R = r; SKEW = r.now ? r.now - Date.now() : 0; renderDl(); if ('closeAt' in r) setClose(r.closeAt); QT = {}; OPEN = {}; fGrp = firstOpen(); RK = { kind: 'hard', blk: 'all', grp: fGrp }; fBlk = 'A'; fOx = 'all'; fCat = 'all'; fDeptOff = []; fReq = false; REQL = {}; fRmin = 0; fRmax = 100; fBox = false; fQ = ''; fMore = 60; $('f-q').value = ''; $('f-qx').hidden = true;
     fSel = ''; RK.sel = ''; $('ab-who').textContent = R.grade + '年　コード ' + fmtCode(S.code);
     if (IMG_FOR !== S.code) { IMGS = null; IMGC = {}; IMGO = []; IMG_FOR = S.code; renderImgNote(); loadImgList(); }
     if (SV_FOR !== S.code) { SV = null; SV_ANS = {}; SV_I = 0; SV_FOR = S.code; loadSv(); }
@@ -2145,6 +2191,68 @@ function resCachePut(code, r){ try { localStorage.setItem('tk_res', JSON.stringi
 function resCacheClear(){ try { localStorage.removeItem('tk_res'); localStorage.removeItem('tk_qt'); } catch(e){} }
 function resSig(r){ var o = {}; for (var k in r) if (k !== 'now') o[k] = r[k]; return JSON.stringify(o); }
 // 裏で取ってきた最新の結果に差し替える（絞り込みや開いている画面はそのまま）
+// ---------- 新規回答の受付終了のお知らせ ----------
+// 終了日時が決まっている間は、ページを開くたびにポップアップで出す（「今日は再度表示しない」でその日は出さない）
+var CL_ENDED = false, CLOSE_AT = null, CL_SHOWN = false, CL_T = 0, CL_HID = 0;
+function setClose(v){
+  v = v || null;
+  if (v !== CLOSE_AT) { CLOSE_AT = v; CL_SHOWN = false; }
+  renderClNote(); clSchedule(1200);
+}
+function clNow(){ return Date.now() + (S.offset || 0); }
+function clOn(){ return !!(CLOSE_AT && clNow() < CLOSE_AT); }
+function clWhen(){ var d = new Date(CLOSE_AT); return (d.getMonth() + 1) + '/' + d.getDate() + '（' + '日月火水木金土'.charAt(d.getDay()) + '）' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); }
+function clLeft(){
+  var left = CLOSE_AT - clNow();
+  return left < 3600e3 ? 'あと' + Math.max(1, Math.ceil(left / 60000)) + '分' : left < 86400e3 ? 'あと' + Math.floor(left / 3600e3) + '時間' : 'あと' + Math.floor(left / 86400e3) + '日';
+}
+function clToday(){ var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function clHidden(){ try { return localStorage.getItem('tk_clhide') === clToday() + '|' + CLOSE_AT; } catch(e){ return false; } }
+function clText(){ return '【統一試験 自己採点】\n新規回答の受付は ' + clWhen() + ' で終了します。\nまだの人は、それまでに入力して「入力を終了」してね！\n' + APP_URL + '?openExternalBrowser=1'; }
+function renderClNote(){
+  var on = clOn();
+  $('clnote').hidden = !on; $('clstrip').hidden = !on;
+  if (!on) { if (!$('clpop').hidden) $('clpop').hidden = true; return; }
+  $('clnote').innerHTML = '新規回答の受付終了<span>' + clLeft() + '</span><br><b>' + clWhen() + '</b>';
+  $('clstrip').innerHTML = '受付終了まで<b>' + clLeft() + '</b>・' + clWhen() + 'まで';
+}
+function clBusy(){
+  var vis = ['scr-top', 'scr-input', 'scr-result'].some(function(id){ return !$(id).hidden; });
+  if (!vis || document.hidden || !$('loading').hidden) return true;
+  var ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae.id !== 'cl-today') return true;
+  return !!document.querySelector('.modal:not([hidden]):not(#clpop)') || ['fsheet', 'mmenu', 'imgv'].some(function(id){ var e = $(id); return e && !e.hidden; }) || document.body.classList.contains('printing');
+}
+function clSchedule(ms){ clearTimeout(CL_T); if (!CL_SHOWN && clOn() && !clHidden()) CL_T = setTimeout(clTry, ms || 1200); }
+function clTry(){
+  if (CL_SHOWN || !clOn() || clHidden()) return;
+  if (clBusy()) { CL_T = setTimeout(clTry, 3000); return; }
+  CL_SHOWN = true;
+  $('cl-when').textContent = clWhen(); $('cl-left').textContent = clLeft();
+  var draft = !$('scr-input').hidden;
+  $('cl-msg').innerHTML = draft
+    ? '締切を過ぎると、入力の途中でも<b>「入力を終了」できなくなります</b>。それまでに入力を終えてください。'
+    : (!$('scr-result').hidden ? '締切のあとも、入力を終了した人は結果を見られます。' : 'まだの人は、締切までに入力して<b>「入力を終了」</b>してください。');
+  $('cl-line').href = 'https://line.me/R/share?text=' + encodeURIComponent(clText());
+  $('cl-today').checked = false;
+  $('clpop').hidden = false;
+}
+function clClose(){
+  if ($('clpop').hidden) return;
+  $('clpop').hidden = true;
+  if ($('cl-today').checked) { try { localStorage.setItem('tk_clhide', clToday() + '|' + CLOSE_AT); } catch(e){} }
+  if (typeof svOpen === 'function' && svOpen() && !SV_ASKED) { clearTimeout(SV_T); SV_T = setTimeout(svTryAsk, 4000); }
+}
+$('cl-ok').onclick = clClose;
+$('cl-copy').onclick = function(){ copyText(clText(), 'お知らせをコピーしました'); };
+$('clpop').addEventListener('click', function(e){ if (e.target === this) clClose(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('clpop').hidden) { e.stopPropagation(); clClose(); } }, true);
+// しばらく別のアプリにいて戻ってきたら、もう一度出す
+document.addEventListener('visibilitychange', function(){
+  if (document.hidden) { CL_HID = Date.now(); return; }
+  if (CL_HID && Date.now() - CL_HID > 10 * 60e3) { CL_SHOWN = false; clSchedule(1500); }
+});
+setInterval(function(){ if (CLOSE_AT) renderClNote(); }, 30000);
+
 // ---------- アンケート（来年の改善のため・匿名） ----------
 // 結果画面を30秒ほど見たとき、または2回目以降に開いたときにお願いを出す。答えるまで毎回出す（1回の表示につき1度）
 var SV = null, SV_FOR = '', SV_T = 0, SV_ASKED = false, SV_ANS = {}, SV_I = 0, SV_BUSY = false, SV_SRC = '';
@@ -2180,7 +2288,7 @@ function svSchedule(){
 function svBusyScreen(){
   if ($('scr-result').hidden || document.hidden) return true;
   var ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return true; // 検討依頼などを書いている途中は出さない
-  return ['svbox', 'sharebox', 'devbox', 'fsheet', 'mmenu', 'reqhow', 'imgv'].some(function(id){ var e = $(id); return e && !e.hidden; }) || document.body.classList.contains('printing');
+  return ['svbox', 'sharebox', 'devbox', 'fsheet', 'mmenu', 'reqhow', 'imgv', 'clpop'].some(function(id){ var e = $(id); return e && !e.hidden; }) || document.body.classList.contains('printing');
 }
 function svTryAsk(){
   if (!svOpen() || SV_ASKED) return;
@@ -2429,7 +2537,7 @@ window.addEventListener('beforeprint', closeImg);
 
 function updateResult(r){
   if (!R || resSig(R) === resSig(r)) { if (R) { R.now = r.now; SKEW = r.now ? r.now - Date.now() : 0; renderDl(); renderUpd(); } return; }
-  R = r; SKEW = r.now ? r.now - Date.now() : 0; renderDl(); resCachePut(S.code, r);
+  R = r; SKEW = r.now ? r.now - Date.now() : 0; renderDl(); if ('closeAt' in r) setClose(r.closeAt); resCachePut(S.code, r);
   if (!isOpen(fGrp)) fGrp = firstOpen();
   renderScore(); renderUpd(true);
   if (!$('res-stats').hidden) renderStats();
